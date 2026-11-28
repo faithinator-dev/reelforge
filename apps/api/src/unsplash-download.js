@@ -8,12 +8,16 @@ async function handler(req, res) {
 
   let body = {};
   try {
-    let raw = "";
-    for await (const chunk of req) {
-      raw += chunk;
-      if (raw.length > 4096) return sendJson(res, 413, { ok: false, error: "PAYLOAD_TOO_LARGE" });
+    if (req.body && typeof req.body === "object") {
+      body = req.body;
+    } else {
+      let raw = "";
+      for await (const chunk of req) {
+        raw += chunk;
+        if (raw.length > 4096) return sendJson(res, 413, { ok: false, error: "PAYLOAD_TOO_LARGE" });
+      }
+      body = raw ? JSON.parse(raw) : {};
     }
-    body = raw ? JSON.parse(raw) : {};
   } catch {
     return sendJson(res, 400, { ok: false, error: "INVALID_JSON" });
   }
