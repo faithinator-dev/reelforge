@@ -8,7 +8,13 @@ async function handler(req, res) {
     ok: true,
     service: "reelforge-api",
     version: "0.1.0",
-    features: { pexelsSearch: Boolean(process.env.PEXELS_API_KEY), paidAiRequired: false, publishing: "manual-only" },
+    features: {
+      pexelsSearch: Boolean(process.env.PEXELS_API_KEY),
+      unsplashSearch: Boolean(process.env.UNSPLASH_ACCESS_KEY),
+      unsplashDownloadTracking: Boolean(process.env.UNSPLASH_ACCESS_KEY),
+      paidAiRequired: false,
+      publishing: "manual-only"
+    },
     timestamp: new Date().toISOString()
   });
 }
