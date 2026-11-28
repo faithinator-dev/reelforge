@@ -1,0 +1,13 @@
+{
+  "name": "reelforge",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A local-first, zero-paid-API short-form video production studio.",
+  "scripts": {
+    "dev:web": "node apps/web/dev-server.js",
+    "dev:api": "node apps/api/src/server.js",
+    "check": "node scripts/check.js",
+    "render:check": "node apps/worker/src/cli.js check",
+    "dev": "node scripts/dev.js"
+  }
+}

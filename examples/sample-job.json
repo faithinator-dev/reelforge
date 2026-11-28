@@ -1,0 +1,19 @@
+{
+  "title": "My first ReelForge cut",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "crf": 23,
+  "clips": [
+    { "path": "assets/clip-01.mp4", "start": 0, "duration": 4 },
+    { "path": "assets/clip-02.mp4", "start": 1, "duration": 6 }
+  ],
+  "narration": "assets/narration.wav",
+  "music": "assets/music.mp3",
+  "musicVolume": 0.08,
+  "captions": [
+    { "start": 0, "end": 3.8, "text": "Your opening hook goes here." },
+    { "start": 4, "end": 9.8, "text": "Your next caption goes here." }
+  ],
+  "output": "output/first-cut.mp4"
+}
