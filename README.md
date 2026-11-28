@@ -4,7 +4,7 @@
 
 ReelForge helps a creator turn a topic into a structured video brief, discover or organize footage they own or are licensed to use, assemble a draft locally, review it, and manually upload the final export.
 
-> Status: `0.1.0` foundation. The premium creator dashboard and project-brief flow are implemented. The optional Pexels search API and first local FFmpeg renderer are scaffolded. A full visual timeline, automatic transcription, AI planning, and one-click browser-to-worker handoff are not implemented yet.
+> Status: `0.1.0` foundation. The premium creator dashboard and project-brief flow are implemented. Optional Pexels video search, Unsplash photo discovery, and the first local FFmpeg renderer are scaffolded. A full visual timeline, automatic transcription, AI planning, and one-click browser-to-worker handoff are not implemented yet.
 
 ## Product principles
 
@@ -20,7 +20,7 @@ ReelForge helps a creator turn a topic into a structured video brief, discover o
 - Premium dark, gaming-inspired creator dashboard with responsive layout.
 - Create and save production briefs in browser local storage.
 - Copy a production brief as JSON.
-- Media-library screen with optional Pexels search and source-candidate saving (requires a provider key).
+- Media-library screen with optional Pexels video search and Unsplash photo discovery (requires provider keys).
 - Node.js API with health and Pexels video-search endpoints.
 - Local FFmpeg worker for straight-cut assembly, optional narration/music, and timed ASS captions.
 - Architecture, deployment, zero-cost, rights, and implementation documentation.
@@ -30,7 +30,7 @@ ReelForge helps a creator turn a topic into a structured video brief, discover o
 - Node.js 20 or newer (Node 22/24 recommended).
 - FFmpeg installed locally for rendering.
 - A modern browser.
-- Optional: a Pexels API key for provider search. The app still works without it.
+- Optional: a Pexels API key for video search and an Unsplash Access Key for photo search. The app still works without either key.
 
 ## Run locally
 
@@ -72,7 +72,7 @@ Create two Vercel projects from the same Git repository:
 | ReelForge Web | `apps/web` | Static frontend |
 | ReelForge API | `apps/api` | Node.js serverless API |
 
-Deploy the API first, then edit `apps/web/config.js` and set `API_BASE_URL` to the API deployment URL. Set the API's `WEB_ORIGIN` environment variable to the exact frontend origin. Add `PEXELS_API_KEY` only if you already have a valid key.
+Deploy the API first, then edit `apps/web/config.js` and set `API_BASE_URL` to the API deployment URL. Set the API's `WEB_ORIGIN` environment variable to the exact frontend origin. Add `PEXELS_API_KEY` for Pexels video search and `UNSPLASH_ACCESS_KEY` for Unsplash photo search. Keep both keys only in the API project's server-side environment variables; never put them in web config or frontend code.
 
 See [Vercel deployment](docs/VERCEL-DEPLOYMENT.md).
 
