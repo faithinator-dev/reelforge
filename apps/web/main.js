@@ -6,6 +6,7 @@
   const projectList = $("#project-list");
   const dialog = $("#brief-dialog");
   let activeBrief = null;
+  let selectedProject = null;
 
   const readProjects = () => {
     try {
@@ -38,11 +39,15 @@
         <div class="project-thumbnail ${safeText(project.style)}"><span>RF</span><i>▶</i></div>
         <div class="project-info"><strong>${safeText(project.topic)}</strong><span>${safeText(project.styleLabel)} · ${safeText(project.duration)} sec · ${formatDate(project.createdAt)}</span></div>
         <span class="project-status">BRIEF READY</span>
-        <button class="row-more" data-copy="${safeText(project.id)}" aria-label="Copy project brief">↗</button>
+        <button class="row-more" data-copy="${safeText(project.id)}" aria-label="Copy project brief">↗</button><button class="project-open-editor" data-open-editor="${safeText(project.id)}" type="button">Edit ↗</button>
       </article>`).join("");
     projectList.querySelectorAll("[data-copy]").forEach((button) => button.addEventListener("click", () => {
       const chosen = readProjects().find((item) => item.id === button.dataset.copy);
       if (chosen) copyText(JSON.stringify(chosen, null, 2), "Project brief copied");
+    }));
+    projectList.querySelectorAll("[data-open-editor]").forEach((button) => button.addEventListener("click", () => {
+      selectedProject = readProjects().find((item) => item.id === button.dataset.openEditor) || null;
+      switchView("editor", "Video editor");
     }));
   }
 
@@ -114,7 +119,7 @@
 
   topicInput.addEventListener("input", () => { $("#topic-count").textContent = `${topicInput.value.length}/180`; });
   $("#copy-brief").addEventListener("click", () => activeBrief && copyText(JSON.stringify(activeBrief, null, 2), "Brief JSON copied"));
-  $("#close-brief").addEventListener("click", () => dialog.close());
+  $("#close-brief").addEventListener("click", () => dialog.close());\n  $("#open-editor-from-brief").addEventListener("click", () => { selectedProject = activeBrief; dialog.close(); switchView("editor", "Video editor"); document.querySelectorAll(".nav-item").forEach((item) => item.classList.toggle("active", item.dataset.view === "editor")); });
   $("#empty-create")?.addEventListener("click", () => topicInput.focus());
 
   const placeholderCopy = {
@@ -131,7 +136,7 @@
     library.hidden = view !== "library";
     placeholder.hidden = view === "library" || view === "overview" || view === "projects";
     $("#current-section").textContent = label;
-    if (view === "library") renderSavedAssets();
+    if (view === "library") renderSavedAssets();\n    if (view === "editor") { $("#editor-project-title").textContent = selectedProject?.topic || "Untitled edit"; $("#editor-project-format").textContent = `${selectedProject?.format || "9:16"} · ${selectedProject?.format === "16:9" ? "1920 × 1080" : selectedProject?.format === "1:1" ? "1080 × 1080" : "1080 × 1920"}`; }
     if (view === "projects") projectList.scrollIntoView({ behavior: "smooth", block: "center" });
     if (view === "overview") window.scrollTo({ top: 0, behavior: "smooth" });
     if (placeholderCopy[view]) {
@@ -261,6 +266,128 @@
     localStorage.setItem("reelforge.softContrast", document.body.classList.contains("soft-contrast") ? "1" : "0");
   });
   if (localStorage.getItem("reelforge.softContrast") === "1") document.body.classList.add("soft-contrast");
+
+
+  // Local editing workspace: media never leaves the browser.
+  const editorState = { media: [], clips: [], selectedId: null, zoom: 100, history: [], redo: [] };
+  const editorVideo = $("#editor-video");
+  const editorImage = $("#editor-image");
+  const previewPlaceholder = $(".preview-placeholder");
+  const formatTime = (seconds) => { const value = Math.max(0, Math.floor(Number(seconds) || 0)); return `${String(Math.floor(value / 60)).padStart(2,"0")}:${String(value % 60).padStart(2,"0")}`; };
+  const selectedClip = () => editorState.clips.find((clip) => clip.id === editorState.selectedId) || null;
+  function snapshotTimeline() { editorState.history.push(JSON.stringify(editorState.clips)); if (editorState.history.length > 30) editorState.history.shift(); editorState.redo = []; }
+  function renderMediaBin() {
+    $("#editor-media-count").textContent = String(editorState.media.length);
+    $("#editor-media-list").innerHTML = editorState.media.length ? editorState.media.map((item) => `<article class="media-bin-item"><div class="media-bin-thumb">${item.kind === "video" ? "▶" : item.kind === "audio" ? "♫" : "▧"}</div><div class="media-bin-copy"><strong>${safeText(item.file.name)}</strong><span>${item.kind.toUpperCase()} · ${item.duration ? formatTime(item.duration) : "LOCAL FILE"}</span></div><button class="media-bin-add" data-add-media="${item.id}" type="button" aria-label="Add to timeline">＋</button></article>`).join("") : '<div class="editor-empty-small">Import files from your device to start editing.</div>';
+    $("#editor-media-list").querySelectorAll("[data-add-media]").forEach((button) => button.addEventListener("click", () => addMediaToTimeline(button.dataset.addMedia)));
+  }
+  function renderTimeline() {
+    for (const track of ["video","text","audio"]) {
+      const lane = document.querySelector(`.track-lane[data-track="${track}"]`);
+      const clips = editorState.clips.filter((clip) => clip.track === track);
+      lane.innerHTML = clips.length ? clips.map((clip) => `<button class="timeline-clip ${track}-clip ${clip.id === editorState.selectedId ? "selected" : ""}" data-select-clip="${clip.id}" type="button" style="width:${Math.max(100, Math.min(520, (clip.duration || 5) * editorState.zoom * 2.3))}px"><strong>${safeText(clip.name)}</strong><span>${formatTime(clip.duration || 5)}</span></button>`).join("") : `<div class="track-empty">${track === "video" ? "Add video or image clips here" : track === "audio" ? "Add music and narration" : "Titles and captions"}</div>`;
+    }
+    document.querySelectorAll("[data-select-clip]").forEach((button) => button.addEventListener("click", () => selectTimelineClip(button.dataset.selectClip)));
+  }
+  function selectTimelineClip(id) {
+    editorState.selectedId = id;
+    const clip = selectedClip();
+    $("#inspector-empty").hidden = Boolean(clip);
+    $("#inspector-controls").hidden = !clip;
+    if (clip) {
+      $("#inspector-clip-name").textContent = clip.name;
+      $("#trim-start").value = String(clip.inPoint || 0);
+      $("#trim-start").max = String(Math.max(0, clip.duration || 0));
+      $("#trim-end").value = String(clip.outPoint ?? clip.duration ?? 0);
+      $("#trim-end").max = String(Math.max(0, clip.duration || 0));
+      $("#trim-start-value").textContent = `${Number($("#trim-start").value).toFixed(1)}s`;
+      $("#trim-end-value").textContent = `${Number($("#trim-end").value).toFixed(1)}s`;
+      $("#clip-volume").value = String(clip.volume ?? 100);
+      $("#clip-volume-value").textContent = `${clip.volume ?? 100}%`;
+      const media = editorState.media.find((item) => item.id === clip.mediaId);
+      if (media) previewMedia(media);
+      if (clip.track === "text") $("#preview-title-overlay").textContent = clip.name;
+    }
+    renderTimeline();
+  }
+  function previewMedia(item) {
+    previewPlaceholder.hidden = true;
+    editorVideo.hidden = true; editorImage.hidden = true;
+    $("#preview-title-overlay").hidden = true;
+    if (item.kind === "video") { editorVideo.src = item.url; editorVideo.hidden = false; $("#preview-resolution").textContent = "VIDEO PREVIEW"; }
+    else if (item.kind === "image") { editorImage.src = item.url; editorImage.hidden = false; $("#preview-resolution").textContent = "IMAGE PREVIEW"; }
+    else { previewPlaceholder.hidden = false; previewPlaceholder.querySelector("strong").textContent = item.file.name; previewPlaceholder.querySelector("p").textContent = "Audio selected · use the timeline to arrange it."; $("#preview-resolution").textContent = "AUDIO ASSET"; }
+  }
+  function addMediaToTimeline(id) {
+    const item = editorState.media.find((entry) => entry.id === id);
+    if (!item) return;
+    snapshotTimeline();
+    const track = item.kind === "audio" ? "audio" : "video";
+    const clip = { id: `clip_${Date.now()}_${Math.random().toString(36).slice(2,6)}`, mediaId: item.id, name: item.file.name, track, duration: item.duration || 5, inPoint: 0, outPoint: item.duration || 5, volume: 100 };
+    editorState.clips.push(clip);
+    editorState.selectedId = clip.id;
+    renderTimeline(); selectTimelineClip(clip.id);
+  }
+  $("#editor-file-input").addEventListener("change", async (event) => {
+    const files = [...event.target.files];
+    for (const file of files) {
+      const kind = file.type.startsWith("video/") ? "video" : file.type.startsWith("audio/") ? "audio" : file.type.startsWith("image/") ? "image" : null;
+      if (!kind) continue;
+      const item = { id: `media_${Date.now()}_${Math.random().toString(36).slice(2,7)}`, file, kind, url: URL.createObjectURL(file), duration: 0 };
+      editorState.media.push(item);
+      if (kind === "video" || kind === "audio") {
+        const probe = document.createElement(kind);
+        probe.preload = "metadata"; probe.src = item.url;
+        await new Promise((resolve) => { probe.onloadedmetadata = () => { item.duration = Number.isFinite(probe.duration) ? probe.duration : 0; resolve(); }; probe.onerror = resolve; });
+      }
+    }
+    renderMediaBin(); event.target.value = "";
+    showToast(`${files.length} file(s) added to the local media bin.`);
+  });
+  const openFilePicker = () => $("#editor-file-input").click();
+  $("#editor-import").addEventListener("click", openFilePicker);
+  $("#editor-import-top").addEventListener("click", openFilePicker);
+  $("#preview-play").addEventListener("click", () => {
+    if (editorVideo.hidden || !editorVideo.src) return showToast("Add a video clip to preview playback.", "info");
+    if (editorVideo.paused) { editorVideo.play(); $("#preview-play").textContent = "Ⅱ"; } else { editorVideo.pause(); $("#preview-play").textContent = "▶"; }
+  });
+  editorVideo.addEventListener("timeupdate", () => {
+    $("#preview-time").textContent = `${formatTime(editorVideo.currentTime)} / ${formatTime(editorVideo.duration)}`;
+    $("#preview-scrub").value = String(editorVideo.duration ? editorVideo.currentTime / editorVideo.duration * 100 : 0);
+  });
+  editorVideo.addEventListener("ended", () => { $("#preview-play").textContent = "▶"; });
+  $("#preview-scrub").addEventListener("input", (event) => { if (editorVideo.duration) editorVideo.currentTime = editorVideo.duration * Number(event.target.value) / 100; });
+  $("#preview-fit").addEventListener("click", () => $("#preview-stage").classList.toggle("preview-fit"));
+  $("#trim-start").addEventListener("input", (event) => {
+    const clip = selectedClip(); if (!clip) return;
+    clip.inPoint = Math.min(Number(event.target.value), Number($("#trim-end").value) - .1);
+    event.target.value = String(clip.inPoint); $("#trim-start-value").textContent = `${clip.inPoint.toFixed(1)}s`;
+    if (editorVideo.src) editorVideo.currentTime = clip.inPoint;
+  });
+  $("#trim-end").addEventListener("input", (event) => {
+    const clip = selectedClip(); if (!clip) return;
+    clip.outPoint = Math.max(Number(event.target.value), Number($("#trim-start").value) + .1);
+    event.target.value = String(clip.outPoint); $("#trim-end-value").textContent = `${clip.outPoint.toFixed(1)}s`;
+  });
+  $("#clip-volume").addEventListener("input", (event) => { const clip = selectedClip(); if (clip) { clip.volume = Number(event.target.value); $("#clip-volume-value").textContent = `${clip.volume}%`; editorVideo.volume = clip.volume / 100; } });
+  $("#inspector-remove").addEventListener("click", () => { if (!selectedClip()) return; snapshotTimeline(); editorState.clips = editorState.clips.filter((clip) => clip.id !== editorState.selectedId); editorState.selectedId = null; $("#inspector-empty").hidden = false; $("#inspector-controls").hidden = true; renderTimeline(); });
+  function addTitle() {
+    const text = $("#editor-title-input").value.trim();
+    if (!text) return showToast("Enter title text first.", "info");
+    snapshotTimeline();
+    const clip = { id: `title_${Date.now()}`, name: text, track: "text", duration: 4, inPoint: 0, outPoint: 4, volume: 100 };
+    editorState.clips.push(clip); editorState.selectedId = clip.id;
+    $("#preview-title-overlay").textContent = text; $("#preview-title-overlay").hidden = false;
+    renderTimeline(); selectTimelineClip(clip.id);
+  }
+  $("#editor-add-title").addEventListener("click", addTitle);
+  $("#timeline-add-title").addEventListener("click", () => { $("#editor-title-input").focus(); });
+  $("#timeline-zoom-in").addEventListener("click", () => { editorState.zoom = Math.min(180, editorState.zoom + 20); $("#timeline-zoom-label").textContent = `${editorState.zoom}%`; renderTimeline(); });
+  $("#timeline-zoom-out").addEventListener("click", () => { editorState.zoom = Math.max(40, editorState.zoom - 20); $("#timeline-zoom-label").textContent = `${editorState.zoom}%`; renderTimeline(); });
+  $("#editor-undo").addEventListener("click", () => { if (!editorState.history.length) return; editorState.redo.push(JSON.stringify(editorState.clips)); editorState.clips = JSON.parse(editorState.history.pop()); editorState.selectedId = null; renderTimeline(); selectTimelineClip(""); });
+  $("#editor-redo").addEventListener("click", () => { if (!editorState.redo.length) return; editorState.history.push(JSON.stringify(editorState.clips)); editorState.clips = JSON.parse(editorState.redo.pop()); renderTimeline(); });
+  document.querySelectorAll("[data-editor-tool]").forEach((button) => button.addEventListener("click", () => { document.querySelectorAll("[data-editor-tool]").forEach((tool) => tool.classList.toggle("active", tool === button)); if (button.dataset.editorTool === "text") $("#editor-title-input").focus(); }));
+  renderMediaBin(); renderTimeline();
 
   const day = new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric" }).format(new Date()).toUpperCase();
   $("#today-label").textContent = `SESSION · ${day}`;
