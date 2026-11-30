@@ -184,7 +184,7 @@
       const source = safeHttpsUrl(video.sourceUrl) || providerUrl;
       const alreadySaved = savedIds.has(`${video.provider || "Pexels"}:${video.id}`);
       return `<article class="clip-card" data-clip-id="${safeText(video.id)}">
-        <img src="${thumbnail}" alt="Video candidate by ${safeText(video.creator)}" loading="lazy" />
+        <img src="${thumbnail}" alt="${mediaType === "image" ? "Image" : "Video"} candidate by ${safeText(video.creator)}" loading="lazy" />
         <div class="clip-card-body"><div class="clip-card-title">${safeText(video.creator)} <span class="asset-provider">${safeText(video.provider || "Pexels")}</span></div><div class="clip-card-meta">${mediaType === "video" ? `${safeText(video.duration || "—")} sec · ` : ""}${safeText(video.width)} × ${safeText(video.height)}</div>
           <div class="clip-source"><a href="${source}" target="_blank" rel="noreferrer">View source ↗</a><button class="save-candidate ${alreadySaved ? "saved" : ""}" data-save="${safeText(video.id)}" ${alreadySaved ? "disabled" : ""}>${alreadySaved ? "✓ Saved" : "+ Save"}</button></div></div>
       </article>`;
@@ -206,7 +206,7 @@
       button.classList.add("saved");
       button.disabled = true;
       renderSavedAssets();
-      showToast("Source reference saved. Review its license before rendering.");
+      showToast("Source reference saved. Open Pixabay to download the original before adding it to a project.");
     }));
   }
 
