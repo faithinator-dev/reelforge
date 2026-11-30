@@ -173,19 +173,19 @@
       </div>`).join("");
   }
 
-  function renderClipResults(videos, providerUrl) {
+  function renderClipResults(videos, providerUrl, mediaType = "video") {
     if (!videos.length) {
       $("#clip-results").innerHTML = `<div class="panel clip-empty"><strong>No matching clips found</strong><p>Try a broader visual phrase or use your local footage.</p></div>`;
       return;
     }
-    const savedIds = new Set(readAssets().map((asset) => asset.id));
+    const savedIds = new Set(readAssets().map((asset) => `${asset.provider || "Pexels"}:${asset.id}`));
     $("#clip-results").innerHTML = videos.map((video) => {
       const thumbnail = safeHttpsUrl(video.thumbnail);
       const source = safeHttpsUrl(video.sourceUrl) || providerUrl;
-      const alreadySaved = savedIds.has(String(video.id));
+      const alreadySaved = savedIds.has(`${video.provider || "Pexels"}:${video.id}`);
       return `<article class="clip-card" data-clip-id="${safeText(video.id)}">
         <img src="${thumbnail}" alt="Video candidate by ${safeText(video.creator)}" loading="lazy" />
-        <div class="clip-card-body"><div class="clip-card-title">${safeText(video.creator)}</div><div class="clip-card-meta">${safeText(video.duration)} sec · ${safeText(video.fileWidth || video.width)} × ${safeText(video.fileHeight || video.height)}</div>
+        <div class="clip-card-body"><div class="clip-card-title">${safeText(video.creator)} <span class="asset-provider">${safeText(video.provider || "Pexels")}</span></div><div class="clip-card-meta">${mediaType === "video" ? `${safeText(video.duration || "—")} sec · ` : ""}${safeText(video.width)} × ${safeText(video.height)}</div>
           <div class="clip-source"><a href="${source}" target="_blank" rel="noreferrer">View source ↗</a><button class="save-candidate ${alreadySaved ? "saved" : ""}" data-save="${safeText(video.id)}" ${alreadySaved ? "disabled" : ""}>${alreadySaved ? "✓ Saved" : "+ Save"}</button></div></div>
       </article>`;
     }).join("");
@@ -193,11 +193,11 @@
       const video = videos.find((item) => String(item.id) === button.dataset.save);
       if (!video) return;
       const assets = readAssets();
-      if (assets.some((item) => String(item.id) === String(video.id))) return;
+      if (assets.some((item) => String(item.id) === String(video.id) && item.provider === (video.provider || "Pexels"))) return;
       assets.unshift({
-        id: String(video.id), provider: "Pexels", creator: video.creator, creatorUrl: video.creatorUrl,
+        id: String(video.id), provider: video.provider || "Pexels", creator: video.creator, creatorUrl: video.creatorUrl,
         sourceUrl: video.sourceUrl, thumbnail: video.thumbnail, duration: video.duration,
-        licenseName: "Pexels License — verify current terms before use", licenseUrl: "https://www.pexels.com/license/",
+        licenseName: video.provider === "Pixabay" ? "Pixabay Content License — verify current terms before use" : "Pexels License — verify current terms before use", licenseUrl: video.provider === "Pixabay" ? "https://pixabay.com/service/license-summary/" : "https://www.pexels.com/license/",
         savedAt: new Date().toISOString(), downloadUrl: video.downloadUrl || null
       });
       try { localStorage.setItem(ASSET_KEY, JSON.stringify(assets)); }
@@ -221,12 +221,14 @@
     $("#clip-results").innerHTML = `<div class="panel clip-empty"><strong>Looking for suitable footage…</strong><p>Searching the connected stock provider.</p></div>`;
     try {
       if (!API_BASE) throw new Error("Configure the API_BASE_URL in apps/web/config.js first.");
-      const params = new URLSearchParams({ q: query, orientation: $("#clip-orientation").value, per_page: "9" });
-      const response = await fetch(`${API_BASE}/api/clips/search?${params.toString()}`, { signal: AbortSignal.timeout(15000) });
+      const mediaType = $("#media-type").value;
+      const params = new URLSearchParams({ q: query, orientation: $("#clip-orientation").value, per_page: "9", type: mediaType });
+      const endpoint = mediaType === "image" ? "/api/pixabay/search" : "/api/clips/search";
+      const response = await fetch(`${API_BASE}${endpoint}?${params.toString()}`, { signal: AbortSignal.timeout(15000) });
       const data = await response.json();
-      if (!response.ok || !data.ok) throw new Error(data.message || "Clip search is unavailable.");
-      renderClipResults(data.videos || [], data.providerUrl || "https://www.pexels.com/");
-      $("#clip-result-count").textContent = `${data.totalResults || (data.videos || []).length} MATCHES`;
+      if (!response.ok || !data.ok) throw new Error(data.message || "Media search is unavailable.");
+      renderClipResults(data.videos || data.images || [], data.providerUrl || "https://pixabay.com/", mediaType);
+      $("#clip-result-count").textContent = `${data.totalResults || (data.videos || data.images || []).length} MATCHES`;
     } catch (error) {
       const message = error?.message || "Clip search failed.";
       $("#clip-results").innerHTML = `<div class="panel clip-empty"><strong>${safeText(message)}</strong><p>Clip search is optional. You can continue with footage you own or have permission to use.</p></div>`;
