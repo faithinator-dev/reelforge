@@ -1,4 +1,5 @@
 const { setCors, sendJson } = require("./http");
+const pixabaySearch = require("./pixabay-search");
 
 function clampNumber(value, fallback, min, max) {
   const parsed = Number.parseInt(value, 10);
@@ -21,7 +22,7 @@ async function handler(req, res, url = new URL(req.url, `http://${req.headers.ho
   if (!["portrait", "landscape", "square"].includes(orientation)) {
     return sendJson(res, 400, { ok: false, error: "INVALID_ORIENTATION", message: "Orientation must be portrait, landscape, or square." });
   }
-  if (!process.env.PEXELS_API_KEY) {
+  if (!process.env.PEXELS_API_KEY) {\n    url.searchParams.set("type", "video");\n    return pixabaySearch(req, res, url);
     return sendJson(res, 503, {
       ok: false,
       error: "PROVIDER_NOT_CONFIGURED",
