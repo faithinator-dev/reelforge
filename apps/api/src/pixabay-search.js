@@ -61,6 +61,7 @@ async function handler(req, res, url = new URL(req.url, `http://${req.headers.ho
       page, perPage, totalResults: Number(data.totalHits) || results.length,
       ...(type === "image" ? { images: results } : { videos: results }) };
     cache.set(cacheKey, { expiresAt: Date.now() + TTL, payload });
+    res.setHeader("Cache-Control", "public, max-age=86400, s-maxage=86400");
     return sendJson(res, 200, payload);
   } catch (error) {
     return sendJson(res, 502, { ok: false, error: error?.name === "TimeoutError" ? "PROVIDER_TIMEOUT" : "PROVIDER_UNAVAILABLE", message: "Pixabay could not be reached. Try again later or use your local media library." });
