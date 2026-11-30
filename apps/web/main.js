@@ -245,8 +245,9 @@
     try {
       const response = await fetch(`${API_BASE}/api/health`, { signal: AbortSignal.timeout(4000) });
       const data = await response.json();
-      if (data.ok && data.features?.pexelsSearch) {
-        $("#clip-api-status").textContent = "Pexels search configured";
+      if (data.ok && (data.features?.pexelsSearch || data.features?.pixabaySearch)) {
+        const providers = [data.features?.pexelsSearch && "Pexels", data.features?.pixabaySearch && "Pixabay"].filter(Boolean).join(" + ");
+        $("#clip-api-status").textContent = `${providers} media search configured`;
         $("#clip-api-badge").textContent = "READY";
         $("#clip-api-badge").classList.remove("muted-state");
       }
