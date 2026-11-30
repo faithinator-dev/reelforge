@@ -133,9 +133,11 @@
     const dashboard = $("#dashboard-view");
     const library = $("#library-view");
     const placeholder = $("#placeholder-view");
-    dashboard.hidden = view === "library" || (view !== "overview" && view !== "projects");
+    const editor = $("#editor-view");
+    dashboard.hidden = view === "library" || view === "editor" || (view !== "overview" && view !== "projects");
     library.hidden = view !== "library";
-    placeholder.hidden = view === "library" || view === "overview" || view === "projects";
+    editor.hidden = view !== "editor";
+    placeholder.hidden = view === "library" || view === "editor" || view === "overview" || view === "projects";
     $("#current-section").textContent = label;
     if (view === "library") renderSavedAssets();
     if (view === "editor") { $("#editor-project-title").textContent = selectedProject?.topic || "Untitled edit"; $("#editor-project-format").textContent = `${selectedProject?.format || "9:16"} · ${selectedProject?.format === "16:9" ? "1920 × 1080" : selectedProject?.format === "1:1" ? "1080 × 1080" : "1080 × 1920"}`; }
