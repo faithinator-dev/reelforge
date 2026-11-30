@@ -119,7 +119,8 @@
 
   topicInput.addEventListener("input", () => { $("#topic-count").textContent = `${topicInput.value.length}/180`; });
   $("#copy-brief").addEventListener("click", () => activeBrief && copyText(JSON.stringify(activeBrief, null, 2), "Brief JSON copied"));
-  $("#close-brief").addEventListener("click", () => dialog.close());\n  $("#open-editor-from-brief").addEventListener("click", () => { selectedProject = activeBrief; dialog.close(); switchView("editor", "Video editor"); document.querySelectorAll(".nav-item").forEach((item) => item.classList.toggle("active", item.dataset.view === "editor")); });
+  $("#close-brief").addEventListener("click", () => dialog.close());
+  $("#open-editor-from-brief").addEventListener("click", () => { selectedProject = activeBrief; dialog.close(); switchView("editor", "Video editor"); document.querySelectorAll(".nav-item").forEach((item) => item.classList.toggle("active", item.dataset.view === "editor")); });
   $("#empty-create")?.addEventListener("click", () => topicInput.focus());
 
   const placeholderCopy = {
@@ -136,7 +137,8 @@
     library.hidden = view !== "library";
     placeholder.hidden = view === "library" || view === "overview" || view === "projects";
     $("#current-section").textContent = label;
-    if (view === "library") renderSavedAssets();\n    if (view === "editor") { $("#editor-project-title").textContent = selectedProject?.topic || "Untitled edit"; $("#editor-project-format").textContent = `${selectedProject?.format || "9:16"} · ${selectedProject?.format === "16:9" ? "1920 × 1080" : selectedProject?.format === "1:1" ? "1080 × 1080" : "1080 × 1920"}`; }
+    if (view === "library") renderSavedAssets();
+    if (view === "editor") { $("#editor-project-title").textContent = selectedProject?.topic || "Untitled edit"; $("#editor-project-format").textContent = `${selectedProject?.format || "9:16"} · ${selectedProject?.format === "16:9" ? "1920 × 1080" : selectedProject?.format === "1:1" ? "1080 × 1080" : "1080 × 1920"}`; }
     if (view === "projects") projectList.scrollIntoView({ behavior: "smooth", block: "center" });
     if (view === "overview") window.scrollTo({ top: 0, behavior: "smooth" });
     if (placeholderCopy[view]) {
