@@ -29,6 +29,7 @@
       <nav class="nav-list" aria-label="Main navigation">
         <button class="nav-item active" data-view="overview"><span class="nav-icon">◫</span>Overview <span class="nav-shortcut">⌘ 1</span></button>
         <button class="nav-item" data-view="projects"><span class="nav-icon">▤</span>My projects <span class="nav-count" id="project-count">0</span></button>
+        <button class="nav-item" data-view="editor"><span class="nav-icon">▣</span>Video editor <span class="nav-shortcut">⌘ 2</span></button>
         <button class="nav-item" data-view="library"><span class="nav-icon">▧</span>Media library</button>
         <button class="nav-item" data-view="queue"><span class="nav-icon">◷</span>Render queue <span class="nav-dot"></span></button>
       </nav>
@@ -97,7 +98,7 @@
       <section class="page-content tool-page" id="library-view" hidden>
         <div class="tool-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> ASSET WORKSHOP</div><h1>Find your <span>footage.</span></h1><p class="welcome-sub">Search an optional stock provider, save source references, or work from footage you already own.</p></div><div class="library-counter"><strong id="saved-asset-count">0</strong><span>SAVED CANDIDATES</span></div></div>
         <div class="library-grid">
-          <div class="panel library-search-panel"><div class="panel-heading"><div><span class="mini-label">CLIP DISCOVERY</span><h3>Search stock footage</h3></div><span class="provider-mark">M</span></div><form id="clip-search-form" class="clip-search-form"><label for="clip-query">WHAT SHOULD THE SHOT SHOW?</label><div class="clip-search-options"><label for="media-type">MEDIA TYPE</label><select id="media-type"><option value="video">Video footage</option><option value="image">Images</option></select></div><div class="clip-search-options"><label for="media-type">MEDIA TYPE</label><select id="media-type"><option value="video">Video footage</option><option value="image">Images</option></select></div><div class="clip-search-row"><input id="clip-query" maxlength="90" minlength="2" required placeholder="e.g. software developer working at desk"/><button class="primary-button" type="submit">Search clips <span>↗</span></button></div><div class="clip-search-options"><label for="clip-orientation">ORIENTATION</label><select id="clip-orientation"><option value="portrait">Portrait</option><option value="landscape">Landscape</option><option value="square">Square</option></select><span>Search is optional and requires a valid provider key on the API.</span></div></form><div class="provider-attribution">Search combines Pexels video footage with Pixabay image and video results. Each result links to its source and contributor; review applicable terms before use.</div></div>
+          <div class="panel library-search-panel"><div class="panel-heading"><div><span class="mini-label">CLIP DISCOVERY</span><h3>Search stock footage</h3></div><span class="provider-mark">M</span></div><form id="clip-search-form" class="clip-search-form"><label for="clip-query">WHAT SHOULD THE SHOT SHOW?</label><div class="clip-search-options"><label for="media-type">MEDIA TYPE</label><select id="media-type"><option value="video">Video footage</option><option value="image">Images</option></select></div><div class="clip-search-row"><input id="clip-query" maxlength="90" minlength="2" required placeholder="e.g. software developer working at desk"/><button class="primary-button" type="submit">Search clips <span>↗</span></button></div><div class="clip-search-options"><label for="clip-orientation">ORIENTATION</label><select id="clip-orientation"><option value="portrait">Portrait</option><option value="landscape">Landscape</option><option value="square">Square</option></select><span>Search is optional and requires a valid provider key on the API.</span></div></form><div class="provider-attribution">Search combines Pexels video footage with Pixabay image and video results. Each result links to its source and contributor; review applicable terms before use.</div></div>
           <div class="panel local-media-panel"><div class="panel-heading"><div><span class="mini-label">LOCAL-FIRST</span><h3>Your own footage</h3></div><span class="local-icon">⌂</span></div><div class="local-media-art"><span class="local-media-play">▶</span><i></i><b></b></div><strong>Keep your originals close.</strong><p>ReelForge renders from your computer. Put owned or licensed footage inside your project folder; source video files are not sent to Vercel.</p><div class="local-media-note"><span>✓</span> No cloud upload. No storage subscription.</div></div>
         </div>
         <div class="section-row library-results-heading"><div><div class="section-overline">DISCOVERY RESULTS</div><h2>Candidate clips</h2></div><span class="subtle-count" id="clip-result-count">WAITING FOR SEARCH</span></div>
@@ -105,12 +106,57 @@
         <div class="section-row library-results-heading"><div><div class="section-overline">YOUR SHORTLIST</div><h2>Saved candidates</h2></div><span class="subtle-count" id="saved-result-count">0 SAVED</span></div>
         <div class="panel saved-assets-panel" id="saved-assets"><div class="saved-empty">No saved candidates yet. Search for clips and save the ones that fit your edit.</div></div>
       </section>
+      <section class="page-content editor-page" id="editor-view" hidden>
+        <div class="editor-heading">
+          <div><div class="eyebrow"><span class="eyebrow-line"></span> REELFORGE STUDIO</div><h1 id="editor-project-title">Untitled edit</h1><p class="welcome-sub">A local-first editing workspace. Your media stays in this browser session.</p></div>
+          <div class="editor-heading-actions"><span class="editor-local-status"><i></i> LOCAL SESSION</span><button class="secondary-button" id="editor-import-top" type="button">＋ Import media</button></div>
+        </div>
+        <div class="editor-toolbar"><div class="editor-toolbar-left"><button class="editor-tool active" type="button" data-editor-tool="select">↖ <span>Select</span></button><button class="editor-tool" type="button" data-editor-tool="split">⌁ <span>Split</span></button><button class="editor-tool" type="button" data-editor-tool="text">T <span>Text</span></button></div><div class="editor-toolbar-right"><span id="editor-project-format">9:16 · 1080 × 1920</span><button class="editor-icon-button" id="editor-undo" type="button" title="Undo last timeline addition">↶</button><button class="editor-icon-button" id="editor-redo" type="button" title="Redo">↷</button></div></div>
+        <div class="editor-workspace">
+          <aside class="editor-media-panel">
+            <div class="editor-panel-heading"><div><span class="mini-label">PROJECT ASSETS</span><h3>Media bin</h3></div><span class="editor-count" id="editor-media-count">0</span></div>
+            <button class="editor-import-drop" id="editor-import" type="button"><span>＋</span><strong>Import media</strong><small>Video, audio and images</small></button>
+            <input id="editor-file-input" type="file" accept="video/*,audio/*,image/*" multiple hidden />
+            <div class="editor-media-list" id="editor-media-list"><div class="editor-empty-small">Import files from your device to start editing.</div></div>
+            <div class="editor-media-foot">Files are previewed locally. They are not uploaded.</div>
+          </aside>
+          <section class="editor-center">
+            <div class="preview-panel">
+              <div class="preview-topline"><span class="mini-label">PROGRAM MONITOR</span><span id="preview-resolution">PREVIEW</span></div>
+              <div class="preview-stage" id="preview-stage"><div class="preview-placeholder"><span class="preview-play-mark">▶</span><strong>Your edit starts here</strong><p>Import a video, then add it to the timeline.</p></div><video id="editor-video" playsinline preload="metadata" hidden></video><img id="editor-image" alt="Selected image preview" hidden /><div class="preview-title-overlay" id="preview-title-overlay" hidden></div></div>
+              <div class="preview-controls"><button class="preview-control" id="preview-play" type="button" aria-label="Play">▶</button><span id="preview-time">00:00 / 00:00</span><input id="preview-scrub" type="range" min="0" max="100" value="0" aria-label="Preview position" /><button class="preview-control" id="preview-fit" type="button" title="Fit preview">⛶</button></div>
+            </div>
+            <div class="timeline-panel">
+              <div class="timeline-heading"><div><span class="mini-label">SEQUENCE</span><h3>Timeline</h3></div><div class="timeline-actions"><button class="timeline-action" id="timeline-add-title" type="button">＋ Title</button><button class="timeline-action" id="timeline-zoom-out" type="button">−</button><span id="timeline-zoom-label">100%</span><button class="timeline-action" id="timeline-zoom-in" type="button">＋</button></div></div>
+              <div class="timeline-ruler"><span>00:00</span><span>00:05</span><span>00:10</span><span>00:15</span><span>00:20</span><span>00:25</span><span>00:30</span></div>
+              <div class="timeline-track" id="video-track"><div class="track-label"><b>V1</b><span>Video</span></div><div class="track-lane" data-track="video"><div class="track-empty">Drop video or image clips here</div></div></div>
+              <div class="timeline-track" id="text-track"><div class="track-label"><b>T1</b><span>Text</span></div><div class="track-lane" data-track="text"><div class="track-empty">Titles and captions</div></div></div>
+              <div class="timeline-track" id="audio-track"><div class="track-label"><b>A1</b><span>Audio</span></div><div class="track-lane" data-track="audio"><div class="track-empty">Music and narration</div></div></div>
+              <div class="timeline-note">Select a clip to preview it. Add media from the bin to build your sequence.</div>
+            </div>
+          </section>
+          <aside class="editor-inspector">
+            <div class="editor-panel-heading"><div><span class="mini-label">CLIP CONTROLS</span><h3>Inspector</h3></div><span class="inspector-dots">•••</span></div>
+            <div id="inspector-empty" class="inspector-empty"><span>◫</span><strong>No clip selected</strong><p>Select a timeline clip to view its settings.</p></div>
+            <div id="inspector-controls" hidden>
+              <div class="inspector-clip-name" id="inspector-clip-name">Selected clip</div>
+              <label class="inspector-label" for="trim-start">IN POINT <output id="trim-start-value">0.0s</output></label><input class="trim-range" id="trim-start" type="range" min="0" max="100" value="0" />
+              <label class="inspector-label" for="trim-end">OUT POINT <output id="trim-end-value">0.0s</output></label><input class="trim-range" id="trim-end" type="range" min="0" max="100" value="100" />
+              <div class="inspector-divider"></div>
+              <label class="inspector-label" for="clip-volume">CLIP VOLUME <output id="clip-volume-value">100%</output></label><input class="trim-range" id="clip-volume" type="range" min="0" max="100" value="100" />
+              <button class="inspector-remove" id="inspector-remove" type="button">Remove from timeline</button>
+            </div>
+            <div class="inspector-divider"></div>
+            <div class="inspector-title-tool"><span class="mini-label">QUICK TITLE</span><label class="inspector-label" for="editor-title-input">OVERLAY TEXT</label><input id="editor-title-input" type="text" maxlength="80" placeholder="Type a title..." /><button class="timeline-action" id="editor-add-title" type="button">＋ Add title to timeline</button></div>
+          </aside>
+        </div>
+      </section>
       <section class="page-content tool-page" id="placeholder-view" hidden>
         <div class="eyebrow"><span class="eyebrow-line"></span> WORKSPACE MODULE</div><h1 id="placeholder-title">Render queue</h1><p class="welcome-sub" id="placeholder-description">The next module is being prepared.</p><div class="panel placeholder-panel"><div class="empty-art"><span class="empty-play">✦</span><span class="empty-orbit orbit-one"></span><span class="empty-orbit orbit-two"></span></div><strong>This module is planned for the next build stage.</strong><p>The foundation is in place. We are keeping this first release small, local-first, and free of paid API dependencies.</p></div>
       </section>
     </main>
   </div>
   <div class="toast-region" id="toast-region" aria-live="polite"></div>
-  <dialog class="brief-dialog" id="brief-dialog"><form method="dialog" class="dialog-close-form"><button class="dialog-close" aria-label="Close">×</button></form><div class="dialog-eyebrow">PRODUCTION BRIEF CREATED</div><h2 id="dialog-title">Your next edit has a plan.</h2><p class="dialog-intro">The brief is saved in this browser. Add your narration and licensed clips as the next step.</p><div class="brief-summary" id="brief-summary"></div><div class="dialog-actions"><button class="secondary-button" id="copy-brief" type="button">Copy brief JSON</button><button class="primary-button compact-button" id="close-brief" type="button">Back to workshop <span>↗</span></button></div></dialog>
+  <dialog class="brief-dialog" id="brief-dialog"><form method="dialog" class="dialog-close-form"><button class="dialog-close" aria-label="Close">×</button></form><div class="dialog-eyebrow">PRODUCTION BRIEF CREATED</div><h2 id="dialog-title">Your next edit has a plan.</h2><p class="dialog-intro">The brief is saved in this browser. Add your narration and licensed clips as the next step.</p><div class="brief-summary" id="brief-summary"></div><div class="dialog-actions"><button class="secondary-button" id="copy-brief" type="button">Copy brief JSON</button><button class="secondary-button" id="open-editor-from-brief" type="button">Open video editor</button><button class="primary-button compact-button" id="close-brief" type="button">Back to workshop <span>↗</span></button></div></dialog>
 </body>
 </html>
