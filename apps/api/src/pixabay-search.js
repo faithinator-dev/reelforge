@@ -19,7 +19,7 @@ async function handler(req, res, url = new URL(req.url, `http://${req.headers.ho
   if (!process.env.PIXABAY_API_KEY) return sendJson(res, 503, { ok: false, error: "PROVIDER_NOT_CONFIGURED", provider: "Pixabay", message: "Add PIXABAY_API_KEY to the API environment to enable Pixabay search." });
   const cacheKey = [type, query.toLowerCase(), orientation, page, perPage].join(":");
   const cached = cache.get(cacheKey);
-  if (cached && cached.expiresAt > Date.now()) return sendJson(res, 200, { ...cached.payload, cached: true });
+  if (cached && cached.expiresAt > Date.now()) {\n    res.setHeader("Cache-Control", "public, max-age=86400, s-maxage=86400");\n    return sendJson(res, 200, { ...cached.payload, cached: true });\n  }
   const endpoint = new URL(type === "image" ? "https://pixabay.com/api/" : "https://pixabay.com/api/videos/");
   endpoint.searchParams.set("key", process.env.PIXABAY_API_KEY);
   endpoint.searchParams.set("q", query);
