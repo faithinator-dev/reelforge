@@ -22,13 +22,9 @@ async function handler(req, res, url = new URL(req.url, `http://${req.headers.ho
   if (!["portrait", "landscape", "square"].includes(orientation)) {
     return sendJson(res, 400, { ok: false, error: "INVALID_ORIENTATION", message: "Orientation must be portrait, landscape, or square." });
   }
-  if (!process.env.PEXELS_API_KEY) {\n    url.searchParams.set("type", "video");\n    return pixabaySearch(req, res, url);
-    return sendJson(res, 503, {
-      ok: false,
-      error: "PROVIDER_NOT_CONFIGURED",
-      provider: "Pexels",
-      message: "Pexels search is optional and is not configured. You can still create projects with clips you own or have permission to use."
-    });
+  if (!process.env.PEXELS_API_KEY) {
+    url.searchParams.set("type", "video");
+    return pixabaySearch(req, res, url);
   }
 
   const endpoint = new URL("https://api.pexels.com/v1/videos/search");
