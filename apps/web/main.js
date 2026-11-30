@@ -289,7 +289,7 @@
     for (const track of ["video","text","audio"]) {
       const lane = document.querySelector(`.track-lane[data-track="${track}"]`);
       const clips = editorState.clips.filter((clip) => clip.track === track);
-      lane.innerHTML = clips.length ? clips.map((clip) => `<button class="timeline-clip ${track}-clip ${clip.id === editorState.selectedId ? "selected" : ""}" data-select-clip="${clip.id}" type="button" style="width:${Math.max(100, Math.min(520, (clip.duration || 5) * editorState.zoom * 2.3))}px"><strong>${safeText(clip.name)}</strong><span>${formatTime(clip.duration || 5)}</span></button>`).join("") : `<div class="track-empty">${track === "video" ? "Add video or image clips here" : track === "audio" ? "Add music and narration" : "Titles and captions"}</div>`;
+      lane.innerHTML = clips.length ? clips.map((clip) => `<button class="timeline-clip ${track}-clip ${clip.id === editorState.selectedId ? "selected" : ""}" data-select-clip="${clip.id}" type="button" style="width:${Math.max(100, Math.min(520, Math.max(.5, (clip.outPoint ?? clip.duration ?? 5) - (clip.inPoint || 0)) * editorState.zoom * 2.3))}px"><strong>${safeText(clip.name)}</strong><span>${formatTime(clip.duration || 5)}</span></button>`).join("") : `<div class="track-empty">${track === "video" ? "Add video or image clips here" : track === "audio" ? "Add music and narration" : "Titles and captions"}</div>`;
     }
     document.querySelectorAll("[data-select-clip]").forEach((button) => button.addEventListener("click", () => selectTimelineClip(button.dataset.selectClip)));
   }
@@ -390,7 +390,23 @@
   $("#timeline-zoom-out").addEventListener("click", () => { editorState.zoom = Math.max(40, editorState.zoom - 20); $("#timeline-zoom-label").textContent = `${editorState.zoom}%`; renderTimeline(); });
   $("#editor-undo").addEventListener("click", () => { if (!editorState.history.length) return; editorState.redo.push(JSON.stringify(editorState.clips)); editorState.clips = JSON.parse(editorState.history.pop()); editorState.selectedId = null; renderTimeline(); selectTimelineClip(""); });
   $("#editor-redo").addEventListener("click", () => { if (!editorState.redo.length) return; editorState.history.push(JSON.stringify(editorState.clips)); editorState.clips = JSON.parse(editorState.redo.pop()); renderTimeline(); });
-  document.querySelectorAll("[data-editor-tool]").forEach((button) => button.addEventListener("click", () => { document.querySelectorAll("[data-editor-tool]").forEach((tool) => tool.classList.toggle("active", tool === button)); if (button.dataset.editorTool === "text") $("#editor-title-input").focus(); }));
+  document.querySelectorAll("[data-editor-tool]").forEach((button) => button.addEventListener("click", () => {
+    document.querySelectorAll("[data-editor-tool]").forEach((tool) => tool.classList.toggle("active", tool === button));
+    if (button.dataset.editorTool === "text") $("#editor-title-input").focus();
+    if (button.dataset.editorTool === "split") {
+      const clip = selectedClip();
+      if (!clip || clip.track === "text") return showToast("Select a video or audio clip to split.", "info");
+      const start = Number(clip.inPoint || 0), end = Number(clip.outPoint ?? clip.duration ?? 0), middle = (start + end) / 2;
+      if (end - start < .4) return showToast("This clip is too short to split again.", "info");
+      snapshotTimeline();
+      const second = { ...clip, id: `clip_${Date.now()}_split`, name: `${clip.name} · Part 2`, inPoint: middle, outPoint: end };
+      clip.outPoint = middle;
+      editorState.clips.splice(editorState.clips.indexOf(clip) + 1, 0, second);
+      editorState.selectedId = second.id;
+      renderTimeline(); selectTimelineClip(second.id);
+      showToast("Clip split into two timeline segments.");
+    }
+  }));
   renderMediaBin(); renderTimeline();
 
   const day = new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric" }).format(new Date()).toUpperCase();
