@@ -39,8 +39,8 @@ async function handler(req, res, url = new URL(req.url, `http://${req.headers.ho
       signal: AbortSignal.timeout(12000)
     });
     if (!response.ok) {
-      const status = response.status === 429 ? 429 : 502;
-      return sendJson(res, status, { ok: false, error: response.status === 429 ? "PROVIDER_RATE_LIMIT" : "PROVIDER_ERROR", message: `Pexels responded with status ${response.status}. Try again later.` });
+      url.searchParams.set("type", "video");
+      return pixabaySearch(req, res, url);
     }
     const data = await response.json();
     const videos = (Array.isArray(data.videos) ? data.videos : []).map((video) => {
@@ -76,8 +76,8 @@ async function handler(req, res, url = new URL(req.url, `http://${req.headers.ho
       videos
     });
   } catch (error) {
-    const timedOut = error?.name === "TimeoutError" || error?.name === "AbortError";
-    return sendJson(res, 502, { ok: false, error: timedOut ? "PROVIDER_TIMEOUT" : "PROVIDER_UNAVAILABLE", message: "The clip provider could not be reached. Try again later or use your local media library." });
+    url.searchParams.set("type", "video");
+    return pixabaySearch(req, res, url);
   }
 }
 
