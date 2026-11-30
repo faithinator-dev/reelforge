@@ -168,7 +168,7 @@
     $("#saved-assets").innerHTML = assets.map((asset) => `
       <div class="saved-asset-row">
         <img src="${safeHttpsUrl(asset.thumbnail)}" alt="" loading="lazy" />
-        <div class="saved-asset-copy"><strong>${safeText(asset.creator)} · ${safeText(asset.duration || "Unknown")} sec</strong><span>${safeText(asset.sourceUrl)}</span></div>
+        <div class="saved-asset-copy"><strong>${safeText(asset.creator)} · ${asset.duration ? `${safeText(asset.duration)} sec` : "Image"}</strong><span>${safeText(asset.sourceUrl)}</span></div>
         <a href="${safeHttpsUrl(asset.sourceUrl)}" target="_blank" rel="noreferrer">SOURCE ↗</a>
       </div>`).join("");
   }
