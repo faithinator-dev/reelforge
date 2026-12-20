@@ -30,7 +30,7 @@ function checkEngines() {
   console.log("ReelForge local engine check\n");
 
   const hasFfmpeg = printToolStatus("FFmpeg", "ffmpeg", ["-version"], true);
-  printToolStatus("FFprobe", "ffprobe", ["-version"], true);
+  const hasFfprobe = printToolStatus("FFprobe", "ffprobe", ["-version"], true);
   printToolStatus("Python", "python", ["--version"]);
   printToolStatus("Ollama", "ollama", ["--version"]);
 
@@ -47,7 +47,7 @@ function checkEngines() {
   console.log("\nRequired for local video rendering: FFmpeg and FFprobe.");
   console.log("Optional AI tools can be installed later; ReelForge still opens without them.");
 
-  if (!hasFfmpeg) {
+  if (!hasFfmpeg || !hasFfprobe) {
     console.log("\nInstall FFmpeg and add its bin folder to your PATH.");
     process.exitCode = 1;
   }
