@@ -19,6 +19,7 @@ const checks = [
   "apps/api/src/server.js",
   "apps/worker/src/cli.js",
   "apps/worker/src/render.js",
+  "apps/worker/python/transcribe.py",
   "docs/ARCHITECTURE.md",
   "docs/VERCEL-DEPLOYMENT.md"
 ];
