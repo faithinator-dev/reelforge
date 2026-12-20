@@ -51,7 +51,7 @@
     }));
   }
 
-  function buildBrief(topic, style, duration, format) {
+  function buildBrief(topic, style, duration, format, contentType = "general") {
     const styleLabels = { "neon-cut": "Neon cut", cinematic: "Cinematic", editorial: "Editorial" };
     const safeTopic = topic.trim();
     return {
@@ -61,6 +61,7 @@
       styleLabel: styleLabels[style] || "Neon cut",
       duration: Number(duration),
       format,
+      contentType,
       status: "brief-ready",
       createdAt: new Date().toISOString(),
       sourcePolicy: "owned-or-licensed-only",
@@ -97,7 +98,7 @@
     event.preventDefault();
     const topic = topicInput.value.trim();
     if (!topic) return;
-    const brief = buildBrief(topic, $("#style-select").value, $("#duration-select").value, $("#format-select").value);
+    const brief = buildBrief(topic, $("#style-select").value, $("#duration-select").value, $("#format-select").value, $("#content-type-select")?.value || "general");
     const projects = readProjects();
     projects.unshift(brief);
     try {
@@ -125,7 +126,7 @@
   }));
   $("#ai-prepare-brief")?.addEventListener("click",()=>{
     const prompt=aiPrompt?.value.trim();if(!prompt){showToast("Describe the video or editing task first.","info");aiPrompt?.focus();return;}
-    const brief=buildBrief(prompt.slice(0,180),"cinematic",60,"16:9");
+    const brief=buildBrief(prompt.slice(0,180),"cinematic",60,"16:9","general");
     brief.aiPrompt=prompt;brief.aiStatus="provider-required";brief.status="ai-brief-draft";
     const projects=readProjects();projects.unshift(brief);
     try{saveProjects(projects);}catch{showToast("Could not save this brief. Browser storage may be full.","error");return;}
