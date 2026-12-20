@@ -4,8 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#090a12" />
-  <meta name="description" content="ReelForge — your personal short-form video production deck." />
-  <title>ReelForge — Creator Control Deck</title>
+  <meta name="description" content="ReelForge — an AI-powered, local-first video editing studio for every kind of creator." />
+  <title>ReelForge — AI Video Editing Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -53,13 +53,13 @@
     <main class="main-area">
       <header class="topbar">
         <div class="breadcrumb"><button class="mobile-menu" id="mobile-menu" aria-label="Open navigation">☰</button><span class="crumb-muted">WORKSPACE</span><span class="crumb-divider">/</span><strong id="current-section">Overview</strong></div>
-        <div class="topbar-actions"><div class="system-status"><span class="status-pulse"></span> ALL SYSTEMS READY</div><button class="icon-button" id="theme-toggle" aria-label="Toggle contrast">◐</button><div class="top-avatar">C</div></div>
+        <div class="topbar-actions"><div class="system-status"><span class="status-pulse"></span> LOCAL WORKSPACE READY</div><button class="icon-button" id="theme-toggle" aria-label="Toggle contrast">◐</button><div class="top-avatar">C</div></div>
       </header>
 
       <div class="page-content" id="dashboard-view">
         <section class="welcome-row">
           <div><div class="eyebrow"><span class="eyebrow-line"></span> CREATOR CONTROL DECK <span class="eyebrow-date" id="today-label">SESSION 001</span></div><h1>Your next edit starts <span>here.</span></h1><p class="welcome-sub">One brief. A complete production flow. You stay in control of the final cut.</p></div>
-          <div class="rank-panel"><div class="rank-ring"><span>01</span></div><div><div class="rank-kicker">CURRENT RANK</div><strong>FRAME STARTER</strong><span class="rank-caption">Build your first project to earn XP</span></div></div>
+          <div class="home-system-pills"><span><i></i> LOCAL-FIRST</span><span><i></i> AI-READY ARCHITECTURE</span><span><i></i> HUMAN-IN-CONTROL</span></div>
         </section>
 
         <section class="hero-grid">
@@ -72,19 +72,15 @@
               <div class="form-options">
                 <div class="option-field"><label for="style-select">EDITING STYLE</label><div class="select-wrap"><select id="style-select"><option value="neon-cut">Neon cut <span>·</span> punchy</option><option value="cinematic">Cinematic <span>·</span> smooth</option><option value="editorial">Editorial <span>·</span> clean</option></select><span class="select-chevron">⌄</span></div></div>
                 <div class="option-field"><label for="duration-select">TARGET LENGTH</label><div class="select-wrap"><select id="duration-select"><option value="30">30 seconds</option><option value="45" selected>45 seconds</option><option value="60">60 seconds</option></select><span class="select-chevron">⌄</span></div></div>
-                <div class="option-field"><label for="format-select">FORMAT</label><div class="select-wrap"><select id="format-select"><option value="9:16">9:16 Vertical</option><option value="1:1">1:1 Square</option><option value="16:9">16:9 Landscape</option></select><span class="select-chevron">⌄</span></div></div>
+                <div class="option-field"><label for="format-select">FORMAT</label><div class="select-wrap"><select id="format-select"><option value="9:16">9:16 Vertical</option><option value="1:1">1:1 Square</option><option value="16:9">16:9 Landscape</option></select><span class="select-chevron">⌄</span></div></div><div class="option-field"><label for="content-type-select">CONTENT TYPE</label><div class="select-wrap"><select id="content-type-select"><option value="general">General video</option><option value="youtube">YouTube</option><option value="short-form">Short-form social</option><option value="podcast">Podcast / interview</option><option value="tutorial">Tutorial / education</option><option value="advert">Ad / product promo</option><option value="documentary">Documentary / story</option><option value="music">Music video</option><option value="gaming">Gaming</option><option value="event">Events / sports</option></select><span class="select-chevron">⌄</span></div></div>
               </div>
               <button class="primary-button" type="submit"><span class="button-icon">✦</span><span>Build production brief</span><span class="button-arrow">↗</span></button>
             </form>
             <div class="create-foot"><span><i class="tiny-check">✓</i> No subscription required</span><span><i class="tiny-check">✓</i> Manual approval built in</span><span class="free-pill">FREE CORE</span></div>
           </div>
           <div class="side-stack">
-            <div class="streak-card panel">
-              <div class="streak-heading"><div><span class="mini-label">CREATOR STREAK</span><h3>Keep the <span>momentum.</span></h3></div><div class="flame-icon">♨</div></div>
-              <div class="week-grid"><div class="day-cell today"><span>M</span><i>·</i></div><div class="day-cell"><span>T</span><i>·</i></div><div class="day-cell"><span>W</span><i>·</i></div><div class="day-cell"><span>T</span><i>·</i></div><div class="day-cell"><span>F</span><i>·</i></div><div class="day-cell"><span>S</span><i>·</i></div><div class="day-cell"><span>S</span><i>·</i></div></div>
-              <div class="streak-footer"><span>First project unlocks your streak</span><span class="streak-badge">0 / 7</span></div>
-            </div>
-            <div class="mission-card panel"><div class="mission-top"><span class="mission-icon">⌁</span><span class="mini-label">STARTER MISSION</span><span class="mission-xp">+100 XP</span></div><h3>Ship your first frame.</h3><p>Create a brief, gather approved clips, and render a first draft.</p><div class="mission-progress"><span></span></div><div class="mission-bottom"><span>0 of 3 objectives</span><span>REWARD LOCKED</span></div></div>
+            <div class="panel home-workflow-card"><span class="mini-label">YOUR WORKFLOW</span><h3>From first idea<br/><em>to final frame.</em></h3><div class="home-workflow-steps"><div><b>01</b><span>Plan the story</span><i>AI or manual</i></div><div><b>02</b><span>Build the edit</span><i>Timeline control</i></div><div><b>03</b><span>Render & review</span><i>Local FFmpeg</i></div></div></div>
+            <div class="panel home-ai-card"><span class="mini-label">MEET YOUR CO-EDITOR</span><div class="home-ai-mark">✳</div><h3>AI that works<br/>inside your edit.</h3><p>Shape a story, tighten a cut, create captions or plan voiceover. Review every suggestion before it reaches your timeline.</p><button class="secondary-button" type="button" data-view="ai">Open AI co-editor ↗</button></div>
           </div>
         </section>
 
