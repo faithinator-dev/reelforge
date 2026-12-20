@@ -1,63 +1,58 @@
-# Roadmap
+# ReelForge roadmap
 
-## Foundation — v0.1.0 (current)
+## Phase 1 — Product foundation and navigation
+- [x] Position ReelForge as a universal video editor for every content category.
+- [x] Replace gamified menu structure with purposeful Home, AI co-editor, Studio, Projects, Media Library, Exports, Templates and Settings destinations.
+- [x] Add AI co-editor prompt workspace and task-specific starting prompts.
+- [x] Add content-type metadata to new project briefs.
+- [x] Add settings UI for provider choice and export defaults without storing API secrets in the browser.
+- [ ] Add dedicated project management (rename, duplicate, archive, delete, search and filters).
+- [ ] Replace browser-only timeline session with a versioned durable project document.
 
-- [x] Premium dark creator dashboard and responsive navigation shell.
-- [x] Create and save production briefs in localStorage.
-- [x] Copy brief JSON.
-- [x] Separate Vercel-ready web and API folders.
-- [x] Optional Pexels video search endpoint.
-- [x] Local FFmpeg straight-cut renderer.
-- [x] Product, architecture, deployment, and rights documentation.
+## Phase 2 — Real editing foundation
+- [ ] Import local media with file hashes, metadata and stable references.
+- [ ] Multi-track timeline with drag, trim, split, ripple delete, snapping, track mute/lock and clip ordering.
+- [ ] Persistent autosave and project recovery.
+- [ ] Program monitor with accurate timeline playback and clip compositing.
+- [ ] Inspector for transform, speed, opacity, crop, audio and colour.
+- [ ] Keyboard shortcuts, undo/redo and accessibility/reduced-motion support.
 
-## V0.2 — Media discovery and project editing
+## Phase 3 — Local render pipeline
+- [ ] Secure browser-to-local-worker bridge with explicit pairing token and origin checks.
+- [ ] Worker health/capabilities for FFmpeg and ffprobe.
+- [ ] Translate the project timeline to a validated render-job schema.
+- [ ] FFmpeg rendering with progress events, cancellation, retry and logs.
+- [ ] ffprobe output verification, thumbnail and export bundle.
 
-- [x] Media-library screen with optional Pexels search results.
-- [x] Save candidate references with provider IDs, creator details, source links, and license notes.
-- [ ] Local file import and source-file hashing.
-- [ ] Edit a project's narration script and scene list.
-- [ ] Build an asset-to-scene mapping UI.
-- [ ] Add a preview/contact-sheet generator.
+## Phase 4 — AI co-editor
+- [ ] Provider adapter interface (local Ollama-compatible first, optional remote providers).
+- [ ] Secrets stored in worker environment/secure config, never in browser storage.
+- [ ] Versioned AI edit-plan JSON schema and validation.
+- [ ] Brief, script, storyboard and shot-list generation.
+- [ ] Transcript-aware rough-cut and silence-removal suggestions.
+- [ ] B-roll discovery and approved asset-to-scene mapping.
+- [ ] Review/accept/reject individual AI operations with undoable revisions.
 
-## V0.3 — Editing quality
+## Phase 5 — Speech and audio
+- [ ] Whisper local transcription with editable, word-timed captions where supported.
+- [ ] Edge TTS voice generation, voice selection and generated-audio timeline assets.
+- [ ] Audio waveform, ducking, fade, gain and loudness checks.
 
-- [ ] Branded intro/outro and reusable templates.
-- [ ] Better transitions and carefully controlled motion effects.
-- [ ] Animated caption styles and safe-area guides.
-- [ ] Audio ducking, loudness checks, and silence detection.
-- [ ] Subtitle timing editor and caption corrections.
+## Phase 6 — Motion design and templates
+- [ ] HyperFrames composition clips for animated titles, lower thirds and explainers.
+- [ ] Reusable templates for podcast, tutorial, ad, documentary, gaming, sports and short-form workflows.
+- [ ] Motion graphics controls and preview/export handoff.
 
-## V0.4 — Local automation
+## Phase 7 — Production quality and delivery
+- [ ] Render queue, progress, cancel/retry and failure diagnostics.
+- [ ] Black-frame, duplicate-shot, audio clipping and loudness validation.
+- [ ] Export presets for YouTube, Shorts, TikTok, Reels, landscape, square and custom.
+- [ ] Captions, thumbnail, script and rights manifest export bundle.
 
-- [ ] Local worker dashboard and browser-to-worker handoff.
-- [ ] Job queue, progress updates, cancellation, retry, and render logs.
-- [ ] `ffprobe`-based output verification.
-- [ ] Black-frame, duplicate-shot, and audio validation.
-- [ ] Export bundle: MP4, thumbnail, captions, script, and rights manifest.
-
-## V0.5 — Optional local intelligence
-
-- [ ] Local speech-to-text adapter, if machine resources allow.
-- [ ] Rule-based clip ranking by orientation, duration, resolution, and query match.
-- [ ] Optional local model integration, disabled by default.
-- [ ] More style presets and per-platform export profiles.
-
-## Release gate
-
-Every release must preserve: no paid API requirement, no automatic publishing, no unlicensed source scraping, and a visible manual review step.
-
-
-## Universal Studio expansion
-
-- [x] Reframe ReelForge for all video categories, not gaming alone.
-- [x] Add a Resolve-inspired workstation presentation and engine setup surface.
-- [x] Add command search, drag/drop import affordance, favourite asset interaction, magnetic toolbar response, and hold-to-confirm removal.
-- [ ] Persist the complete multi-track project with stable local media references.
-- [ ] Connect the browser editor to the local worker through a secure local bridge.
-- [ ] Render the actual timeline through FFmpeg with progress, cancel, retry and output verification.
-- [ ] Add Whisper transcription and editable caption segments.
-- [ ] Add Edge TTS voice generation and generated-audio timeline assets.
-- [ ] Add HyperFrames composition clips for motion graphics and animated titles.
-- [ ] Add reusable workflows for podcasts, tutorials, ads, documentaries, gaming, social clips and other creator formats.
-
-See [Universal Studio and engine integration plan](UNIVERSAL-STUDIO.md). Engine badges in the UI are setup indicators only until the local worker reports verified capabilities.
+## Release gates
+- Local editing must remain useful with no AI provider configured.
+- No paid API is mandatory.
+- Never upload raw media to Vercel Functions.
+- Never execute model-generated shell commands or arbitrary code.
+- AI edits are non-destructive and require user approval.
+- No automatic publishing or unlicensed asset sourcing.
