@@ -22,6 +22,22 @@ The check reports which tools are ready:
 - Python, Ollama and faster-whisper are optional AI tools.
 - Missing optional tools do not stop the app from opening.
 
+## Create a transcript (optional)
+
+Install the CPU transcription package once:
+
+```bash
+python -m pip install faster-whisper
+```
+
+Then run:
+
+```bash
+node apps/worker/src/cli.js transcribe "examples/assets/interview.mp4"
+```
+
+ReelForge uses the small `tiny` Whisper model with CPU INT8. The first run downloads the model, so it needs an internet connection once. Transcription can be slow on a CPU and is best run as a background task. The transcript is saved beside the input video as `transcript.json`. You can choose another output path as the second argument.
+
 ## Render a video
 
 ```bash
