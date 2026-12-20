@@ -118,6 +118,45 @@
   });
 
   topicInput.addEventListener("input", () => { $("#topic-count").textContent = `${topicInput.value.length}/180`; });
+  const aiPrompt=$("#ai-prompt");
+  aiPrompt?.addEventListener("input",()=>$("#ai-prompt-count").textContent=`${aiPrompt.value.length} / 2000`);
+  document.querySelectorAll("[data-ai-prompt]").forEach(button=>button.addEventListener("click",()=>{
+    if(!aiPrompt)return;aiPrompt.value=button.dataset.aiPrompt;aiPrompt.dispatchEvent(new Event("input"));aiPrompt.focus();
+  }));
+  $("#ai-prepare-brief")?.addEventListener("click",()=>{
+    const prompt=aiPrompt?.value.trim();if(!prompt){showToast("Describe the video or editing task first.","info");aiPrompt?.focus();return;}
+    const brief=buildBrief(prompt.slice(0,180),"cinematic",60,"16:9");
+    brief.aiPrompt=prompt;brief.aiStatus="provider-required";brief.status="ai-brief-draft";
+    const projects=readProjects();projects.unshift(brief);
+    try{saveProjects(projects);}catch{showToast("Could not save this brief. Browser storage may be full.","error");return;}
+    selectedProject=brief;showToast("Project brief saved. Connect an AI provider in Settings to generate an AI edit plan.","info");
+    document.querySelectorAll(".nav-item").forEach(item=>item.classList.toggle("active",item.dataset.view==="editor"));
+    switchView("editor","Studio");
+  });
+  const settingsKey="reelforge.studio.settings.v1";
+  const readStudioSettings=()=>{try{return JSON.parse(localStorage.getItem(settingsKey)||"{}");}catch{return {};}};
+  const studioSettings=readStudioSettings();
+  if($("#ai-provider-select"))$("#ai-provider-select").value=studioSettings.aiProvider||"none";
+  if($("#default-format"))$("#default-format").value=studioSettings.format||"9:16";
+  if($("#default-quality"))$("#default-quality").value=studioSettings.quality||"1080";
+  $("#ai-provider-select")?.addEventListener("change",event=>{
+    const names={none:"No AI provider configured",ollama:"Ollama selected · local worker connection required",openai:"OpenAI-compatible provider selected · worker connection required",gemini:"Gemini selected · worker connection required",custom:"Custom endpoint selected · worker connection required"};
+    $("#ai-provider-status").textContent=names[event.target.value]||names.none;
+  });
+  $("#save-studio-settings")?.addEventListener("click",()=>{
+    const value={aiProvider:$("#ai-provider-select").value,format:$("#default-format").value,quality:$("#default-quality").value};
+    try{localStorage.setItem(settingsKey,JSON.stringify(value));showToast("Preferences saved on this device. Provider runtime still needs worker setup.");}
+    catch{showToast("Could not save preferences in this browser.","error");}
+  });
+  $("#placeholder-view")?.addEventListener("click",event=>{
+    if(event.target.closest("[data-open-studio]")){document.querySelector('[data-view="editor"]')?.click();return;}
+    const button=event.target.closest("[data-template]");if(!button)return;
+    const style=button.dataset.template;
+    const styleSelect=$("#style-select");if(styleSelect)styleSelect.value=style;
+    showToast(`${style==="neon-cut"?"High energy":style[0].toUpperCase()+style.slice(1)} style selected for your next brief.`);
+    document.querySelector('[data-view="overview"]')?.click();
+  });
+
   $("#copy-brief").addEventListener("click", () => activeBrief && copyText(JSON.stringify(activeBrief, null, 2), "Brief JSON copied"));
   $("#close-brief").addEventListener("click", () => dialog.close());
   $("#open-editor-from-brief").addEventListener("click", () => { selectedProject = activeBrief; dialog.close(); switchView("editor", "Video editor"); document.querySelectorAll(".nav-item").forEach((item) => item.classList.toggle("active", item.dataset.view === "editor")); });
@@ -130,22 +169,29 @@
   };
 
   function switchView(view, label) {
-    const dashboard = $("#dashboard-view");
-    const library = $("#library-view");
-    const placeholder = $("#placeholder-view");
-    const editor = $("#editor-view");
-    dashboard.hidden = view === "library" || view === "editor" || (view !== "overview" && view !== "projects");
-    library.hidden = view !== "library";
-    editor.hidden = view !== "editor";
-    placeholder.hidden = view === "library" || view === "editor" || view === "overview" || view === "projects";
-    $("#current-section").textContent = label;
-    if (view === "library") renderSavedAssets();
-    if (view === "editor") { $("#editor-project-title").textContent = selectedProject?.topic || "Untitled edit"; $("#editor-project-format").textContent = `${selectedProject?.format || "9:16"} · ${selectedProject?.format === "16:9" ? "1920 × 1080" : selectedProject?.format === "1:1" ? "1080 × 1080" : "1080 × 1920"}`; }
-    if (view === "projects") projectList.scrollIntoView({ behavior: "smooth", block: "center" });
-    if (view === "overview") window.scrollTo({ top: 0, behavior: "smooth" });
-    if (placeholderCopy[view]) {
-      $("#placeholder-title").textContent = placeholderCopy[view][0];
-      $("#placeholder-description").textContent = placeholderCopy[view][1];
+    const dashboard=$("#dashboard-view"), library=$("#library-view"), editor=$("#editor-view");
+    const ai=$("#ai-view"), settings=$("#settings-view"), placeholder=$("#placeholder-view");
+    dashboard.hidden=!(view==="overview"||view==="projects");
+    library.hidden=view!=="library"; editor.hidden=view!=="editor";
+    ai.hidden=view!=="ai"; settings.hidden=view!=="settings";
+    placeholder.hidden=!(view==="queue"||view==="templates");
+    $("#current-section").textContent=label;
+    if(view==="library") renderSavedAssets();
+    if(view==="editor") {
+      $("#editor-project-title").textContent=selectedProject?.topic||"Untitled edit";
+      $("#editor-project-format").textContent=`${selectedProject?.format||"9:16"} · ${selectedProject?.format==="16:9"?"1920 × 1080":selectedProject?.format==="1:1"?"1080 × 1080":"1080 × 1920"}`;
+    }
+    if(view==="projects") projectList.scrollIntoView({behavior:"smooth",block:"center"});
+    if(view==="overview") window.scrollTo({top:0,behavior:"smooth"});
+    if(view==="queue") {
+      $("#placeholder-view").innerHTML=`<div class="eyebrow"><span class="eyebrow-line"></span> DELIVERY WORKSPACE</div><h1>Exports & <span>render queue.</span></h1><p class="welcome-sub">Track finished renders, review output files and keep delivery under your control.</p><div class="panel placeholder-panel"><span class="mini-label">LOCAL RENDER STATUS</span><strong>No render jobs have been submitted.</strong><p>Your local FFmpeg worker will appear here when the browser-to-worker connection is configured. Rendering stays on your computer; no serverless video rendering.</p><button class="secondary-button" type="button" data-open-studio>Open video studio ↗</button></div>`;
+    }
+    if(view==="templates") {
+      $("#placeholder-view").innerHTML=`<div class="eyebrow"><span class="eyebrow-line"></span> CREATIVE STARTING POINTS</div><h1>Choose a visual <span>direction.</span></h1><p class="welcome-sub">Start with a look, then customise every title, cut and colour in the editor.</p><div class="template-grid">
+        <article class="template-card"><div class="template-art">✦</div><div class="template-copy"><strong>Cinematic</strong><p>Atmospheric pacing, restrained titles and widescreen storytelling.</p><button type="button" data-template="cinematic">Use cinematic style</button></div></article>
+        <article class="template-card"><div class="template-art editorial">▤</div><div class="template-copy"><strong>Editorial</strong><p>Clean typography, clear hierarchy and information-first cuts.</p><button type="button" data-template="editorial">Use editorial style</button></div></article>
+        <article class="template-card"><div class="template-art cinema">⚡</div><div class="template-copy"><strong>High energy</strong><p>Fast hooks, bold captions and punchy social-first pacing.</p><button type="button" data-template="neon-cut">Use high energy</button></div></article>
+      </div>`;
     }
   }
 
