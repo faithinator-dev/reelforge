@@ -57,7 +57,7 @@
     const projects=readProjects();
     const filtered=projects.filter(project=>String(project.topic||"").toLowerCase().includes(query.toLowerCase()));
     $("#all-projects-count").textContent=`${filtered.length} / ${projects.length} PROJECTS`;
-    if(!filtered.length){root.innerHTML=`<div class="panel projects-empty"><strong>${projects.length?"No projects match that search.":"Your project library is empty."}</strong><p>${projects.length?"Try another project name.":"Create a project from Home or start with the AI co-editor."}</p><button class="secondary-button" type="button" data-view="ai">Start with AI ↗</button></div>`;return;}
+    if(!filtered.length){root.innerHTML=`<div class="panel projects-empty"><strong>${projects.length?"No projects match that search.":"Your project library is empty."}</strong><p>${projects.length?"Try another project name.":"Create a project from Home or start with the AI co-editor."}</p><button class="secondary-button" type="button" data-project-ai>Start with AI ↗</button></div>`;return;}
     root.innerHTML=filtered.map(project=>`<article class="project-library-card"><div class="project-library-art">RF</div><div class="project-library-copy"><strong>${safeText(project.topic)}</strong><p>${safeText(project.contentType||"general")} · ${safeText(project.styleLabel||"Custom")} · ${safeText(project.duration||"—")} sec</p><p>Updated ${formatDate(project.createdAt)}</p><div class="project-library-actions"><button type="button" data-project-open="${safeText(project.id)}">Open in studio ↗</button><button type="button" data-project-duplicate="${safeText(project.id)}">Duplicate</button></div></div></article>`).join("");
   }
 
@@ -210,6 +210,7 @@
 
   $("#project-search")?.addEventListener("input",event=>renderAllProjects(event.target.value));
   $("#all-projects-grid")?.addEventListener("click",event=>{
+    if(event.target.closest("[data-project-ai]")){document.querySelector(".nav-item[data-view=ai]")?.click();return;}
     const open=event.target.closest("[data-project-open]");
     if(open){selectedProject=readProjects().find(project=>project.id===open.dataset.projectOpen)||null;document.querySelectorAll(".nav-item").forEach(item=>item.classList.toggle("active",item.dataset.view==="editor"));switchView("editor","Studio");return;}
     const duplicate=event.target.closest("[data-project-duplicate]");
