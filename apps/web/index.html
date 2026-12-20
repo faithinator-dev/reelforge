@@ -24,30 +24,28 @@
       </a>
       <div class="workspace-switch">
         <div class="workspace-avatar">RF</div>
-        <div class="workspace-copy"><strong>Personal studio</strong><span>Free workspace</span></div>
+        <div class="workspace-copy"><strong>My workspace</strong><span>Local-first studio</span></div>
         <span class="chevron">⌄</span>
       </div>
-      <div class="nav-label">WORKSPACE</div>
-      <nav class="nav-list" aria-label="Main navigation">
-        <button class="nav-item active" data-view="overview"><span class="nav-icon">◫</span>Overview <span class="nav-shortcut">⌘ 1</span></button>
-        <button class="nav-item" data-view="projects"><span class="nav-icon">▤</span>My projects <span class="nav-count" id="project-count">0</span></button>
-        <button class="nav-item" data-view="editor"><span class="nav-icon">▣</span>Video editor <span class="nav-shortcut">⌘ 2</span></button>
-        <button class="nav-item" data-view="library"><span class="nav-icon">▧</span>Media library</button>
-        <button class="nav-item" data-view="queue"><span class="nav-icon">◷</span>Render queue <span class="nav-dot"></span></button>
+      <div class="nav-label">CREATE</div>
+      <nav class="nav-list" aria-label="Creation navigation">
+        <button class="nav-item active" data-view="overview"><span class="nav-icon">⌂</span>Home</button>
+        <button class="nav-item" data-view="ai"><span class="nav-icon">✳</span>AI co-editor <span class="nav-badge">BETA</span></button>
+        <button class="nav-item" data-view="editor"><span class="nav-icon">▣</span>Studio</button>
       </nav>
-      <div class="nav-label nav-label-spaced">YOUR PROGRESS</div>
-      <div class="progress-card">
-        <div class="progress-top"><span class="level-icon">✦</span><span>FORGE LEVEL 01</span><span class="level-xp">0 XP</span></div>
-        <div class="progress-track"><span style="width:8%"></span></div>
-        <div class="progress-foot"><span>First frame</span><span>Next: 100 XP</span></div>
-      </div>
-      <div class="nav-label nav-label-spaced">TOOLS</div>
-      <nav class="nav-list">
-        <button class="nav-item" data-view="templates"><span class="nav-icon">▦</span>Style presets</button>
+      <div class="nav-label nav-label-spaced">YOUR WORK</div>
+      <nav class="nav-list" aria-label="Project navigation">
+        <button class="nav-item" data-view="projects"><span class="nav-icon">▤</span>Projects <span class="nav-count" id="project-count">0</span></button>
+        <button class="nav-item" data-view="library"><span class="nav-icon">▧</span>Media library</button>
+        <button class="nav-item" data-view="queue"><span class="nav-icon">◷</span>Exports</button>
+      </nav>
+      <div class="nav-label nav-label-spaced">RESOURCES</div>
+      <nav class="nav-list" aria-label="Studio resources">
+        <button class="nav-item" data-view="templates"><span class="nav-icon">▦</span>Templates & styles</button>
         <button class="nav-item" data-view="settings"><span class="nav-icon">⚙</span>Settings</button>
       </nav>
       <div class="sidebar-bottom">
-        <div class="free-card"><div class="free-orbit">∞</div><div><strong>Built to stay free</strong><span>No paid AI or render API</span></div></div>
+        <div class="free-card"><div class="free-orbit">✳</div><div><strong>Your creative workspace</strong><span>Local files · You stay in control</span></div></div>
         <div class="profile-row"><div class="profile-avatar">C</div><div class="profile-copy"><strong>Creator</strong><span>Local workspace</span></div><button class="more-button" aria-label="Profile menu">•••</button></div>
       </div>
     </aside>
@@ -97,6 +95,29 @@
         </section>
         <footer class="app-footer"><span>REELFORGE <i>v0.1.0</i></span><span>BUILT FOR THE CRAFT. NOT THE SUBSCRIPTION.</span><span>LOCAL-FIRST / MANUAL PUBLISHING</span></footer>
       </div>
+      <section class="page-content tool-page ai-page" id="ai-view" hidden>
+        <div class="tool-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> REELFORGE INTELLIGENCE</div><h1>Tell us what to <span>make.</span></h1><p class="welcome-sub">Your AI co-editor helps plan, shape and refine the edit. You keep full control of every timeline decision.</p></div><span class="ai-status-pill"><i></i> PROVIDER NOT CONNECTED</span></div>
+        <div class="ai-workbench">
+          <section class="panel ai-prompt-panel">
+            <div class="ai-panel-kicker"><span>✳</span> CREATIVE BRIEF</div>
+            <label for="ai-prompt">Describe the video you want to create or the edit you want to make</label>
+            <textarea id="ai-prompt" rows="5" maxlength="2000" placeholder="Example: Turn my interview into a 90-second documentary-style video. Keep the strongest answers, remove long pauses, add clean subtitles, use subtle music and finish with a title card."></textarea>
+            <div class="ai-prompt-footer"><span id="ai-prompt-count">0 / 2000</span><span>Natural language · Any video category</span></div>
+            <div class="ai-task-chips" aria-label="Suggested AI tasks">
+              <button type="button" data-ai-prompt="Create a strong opening hook and a clear story structure for this video.">✦ Build a story</button>
+              <button type="button" data-ai-prompt="Find the strongest moments and propose a tighter rough cut, removing pauses and repetition.">⌁ Tighten my edit</button>
+              <button type="button" data-ai-prompt="Create accurate subtitles with speaker-friendly line breaks and highlight key phrases.">▤ Create captions</button>
+              <button type="button" data-ai-prompt="Write a natural voiceover script and suggest suitable B-roll for each section.">♫ Voiceover & B-roll</button>
+            </div>
+            <div class="ai-prompt-actions"><button class="primary-button" id="ai-prepare-brief" type="button"><span class="button-icon">✳</span><span>Prepare project brief</span><span class="button-arrow">↗</span></button><span>AI generation activates after a provider is connected.</span></div>
+          </section>
+          <aside class="ai-side-stack">
+            <section class="panel ai-capabilities"><span class="mini-label">YOUR AI EDITING TEAM</span><h3>One co-editor.<br/><em>Many specialist tools.</em></h3><div class="ai-capability-list"><div><b>01</b><span><strong>Story editor</strong><small>Hooks, scripts, structure and pacing</small></span></div><div><b>02</b><span><strong>Rough-cut assistant</strong><small>Scene selection and edit suggestions</small></span></div><div><b>03</b><span><strong>Caption & voice studio</strong><small>Whisper transcription and Edge TTS narration</small></span></div><div><b>04</b><span><strong>Motion designer</strong><small>HyperFrames titles and animated scenes</small></span></div></div></section>
+            <section class="panel ai-privacy"><span class="privacy-icon">⌂</span><div><strong>Local-first by design</strong><p>Media stays on your device. AI providers receive only the text or media you explicitly send to them. Local models can be supported without a paid API.</p><button class="text-button" data-view="settings">Configure AI providers ↗</button></div></section>
+          </aside>
+        </div>
+        <section class="ai-workflow-note"><span>HOW IT WORKS</span><div><b>Describe</b><i>→</i><b>AI proposes</b><i>→</i><b>You review</b><i>→</i><b>Timeline updates</b><i>→</i><b>Export</b></div><p>AI suggestions will be editable actions, never irreversible changes to your original footage.</p></section>
+      </section>
       <section class="page-content tool-page" id="library-view" hidden>
         <div class="tool-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> ASSET WORKSHOP</div><h1>Find your <span>footage.</span></h1><p class="welcome-sub">Search an optional stock provider, save source references, or work from footage you already own.</p></div><div class="library-counter"><strong id="saved-asset-count">0</strong><span>SAVED CANDIDATES</span></div></div>
         <div class="library-grid">
@@ -151,6 +172,15 @@
             <div class="inspector-divider"></div>
             <div class="inspector-title-tool"><span class="mini-label">QUICK TITLE</span><label class="inspector-label" for="editor-title-input">OVERLAY TEXT</label><input id="editor-title-input" type="text" maxlength="80" placeholder="Type a title..." /><button class="timeline-action" id="editor-add-title" type="button">＋ Add title to timeline</button></div>
           </aside>
+        </div>
+      </section>
+      <section class="page-content tool-page" id="settings-view" hidden>
+        <div class="tool-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> WORKSPACE CONFIGURATION</div><h1>Make it <span>yours.</span></h1><p class="welcome-sub">Choose how ReelForge handles AI, media, editing and exports on this device.</p></div></div>
+        <div class="settings-grid">
+          <section class="panel settings-card"><span class="mini-label">AI PROVIDER</span><h3>Choose your co-editor engine</h3><p>Connect a local model or configure a provider through the local worker. API secrets must never be stored in browser storage.</p><label for="ai-provider-select">PREFERRED PROVIDER</label><select id="ai-provider-select"><option value="none">Not connected</option><option value="ollama">Ollama · local model</option><option value="openai">OpenAI-compatible API</option><option value="gemini">Gemini API</option><option value="custom">Custom OpenAI-compatible endpoint</option></select><div class="settings-status"><i></i><span id="ai-provider-status">No AI provider configured</span></div><p class="settings-help">Provider connection will be completed through the local worker. Do not paste API keys into this page.</p></section>
+          <section class="panel settings-card"><span class="mini-label">LOCAL PRODUCTION ENGINES</span><h3>Your editing toolchain</h3><div class="settings-engine"><b>FFmpeg / ffprobe</b><span>Required for rendering</span><em>Worker check pending</em></div><div class="settings-engine"><b>Whisper</b><span>Speech-to-text and subtitles</span><em>Optional · not connected</em></div><div class="settings-engine"><b>Edge TTS</b><span>Voice generation</span><em>Optional · not connected</em></div><div class="settings-engine"><b>HyperFrames</b><span>Motion graphics compositions</span><em>Optional · not connected</em></div></section>
+          <section class="panel settings-card"><span class="mini-label">EXPORT DEFAULTS</span><h3>Start with the right format</h3><label for="default-format">DEFAULT CANVAS</label><select id="default-format"><option value="9:16">Vertical · 1080 × 1920</option><option value="16:9">Landscape · 1920 × 1080</option><option value="1:1">Square · 1080 × 1080</option></select><label for="default-quality">DEFAULT QUALITY</label><select id="default-quality"><option value="1080">1080p · Recommended</option><option value="720">720p · Faster export</option><option value="2160">4K · High resource use</option></select><button class="secondary-button" id="save-studio-settings" type="button">Save preferences</button></section>
+          <section class="panel settings-card"><span class="mini-label">PRIVACY & STORAGE</span><h3>Your files stay yours</h3><div class="settings-check"><b>✓</b><span>Original media remains on your device</span></div><div class="settings-check"><b>✓</b><span>Exports require your approval</span></div><div class="settings-check"><b>✓</b><span>AI requests are opt-in</span></div><div class="settings-check"><b>✓</b><span>No automatic publishing</span></div></section>
         </div>
       </section>
       <section class="page-content tool-page" id="placeholder-view" hidden>
