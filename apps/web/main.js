@@ -29,6 +29,7 @@
     const projects = readProjects();
     $("#project-count").textContent = String(projects.length);
     $("#recent-count").textContent = `${projects.length} TOTAL`;
+    renderAllProjects();
     if (!projects.length) {
       projectList.innerHTML = `<div class="empty-state"><div class="empty-art"><span class="empty-play">▶</span><span class="empty-orbit orbit-one"></span><span class="empty-orbit orbit-two"></span></div><strong>No projects in the forge yet</strong><p>Your production history will appear here. Start with an idea above.</p><button class="small-outline-button" id="empty-create">＋ Create your first brief</button></div>`;
       $("#empty-create")?.addEventListener("click", () => topicInput.focus());
@@ -50,6 +51,16 @@
       switchView("editor", "Video editor");
     }));
   }
+
+  function renderAllProjects(query = "") {
+    const root=$("#all-projects-grid");if(!root)return;
+    const projects=readProjects();
+    const filtered=projects.filter(project=>String(project.topic||"").toLowerCase().includes(query.toLowerCase()));
+    $("#all-projects-count").textContent=`${filtered.length} / ${projects.length} PROJECTS`;
+    if(!filtered.length){root.innerHTML=`<div class="panel projects-empty"><strong>${projects.length?"No projects match that search.":"Your project library is empty."}</strong><p>${projects.length?"Try another project name.":"Create a project from Home or start with the AI co-editor."}</p><button class="secondary-button" type="button" data-view="ai">Start with AI ↗</button></div>`;return;}
+    root.innerHTML=filtered.map(project=>`<article class="project-library-card"><div class="project-library-art">RF</div><div class="project-library-copy"><strong>${safeText(project.topic)}</strong><p>${safeText(project.contentType||"general")} · ${safeText(project.styleLabel||"Custom")} · ${safeText(project.duration||"—")} sec</p><p>Updated ${formatDate(project.createdAt)}</p><div class="project-library-actions"><button type="button" data-project-open="${safeText(project.id)}">Open in studio ↗</button><button type="button" data-project-duplicate="${safeText(project.id)}">Duplicate</button></div></div></article>`).join("");
+  }
+
 
   function buildBrief(topic, style, duration, format, contentType = "general") {
     const styleLabels = { "neon-cut": "Neon cut", cinematic: "Cinematic", editorial: "Editorial" };
@@ -170,9 +181,9 @@
   };
 
   function switchView(view, label) {
-    const dashboard=$("#dashboard-view"), library=$("#library-view"), editor=$("#editor-view");
+    const dashboard=$("#dashboard-view"), projectsView=$("#projects-view"), library=$("#library-view"), editor=$("#editor-view");
     const ai=$("#ai-view"), settings=$("#settings-view"), placeholder=$("#placeholder-view");
-    dashboard.hidden=!(view==="overview"||view==="projects");
+    dashboard.hidden=view!=="overview"; projectsView.hidden=view!=="projects";
     library.hidden=view!=="library"; editor.hidden=view!=="editor";
     ai.hidden=view!=="ai"; settings.hidden=view!=="settings";
     placeholder.hidden=!(view==="queue"||view==="templates");
@@ -182,7 +193,7 @@
       $("#editor-project-title").textContent=selectedProject?.topic||"Untitled edit";
       $("#editor-project-format").textContent=`${selectedProject?.format||"9:16"} · ${selectedProject?.format==="16:9"?"1920 × 1080":selectedProject?.format==="1:1"?"1080 × 1080":"1080 × 1920"}`;
     }
-    if(view==="projects") projectList.scrollIntoView({behavior:"smooth",block:"center"});
+    if(view==="projects") renderAllProjects($("#project-search")?.value||"");
     if(view==="overview") window.scrollTo({top:0,behavior:"smooth"});
     if(view==="queue") {
       $("#placeholder-view").innerHTML=`<div class="eyebrow"><span class="eyebrow-line"></span> DELIVERY WORKSPACE</div><h1>Exports & <span>render queue.</span></h1><p class="welcome-sub">Track finished renders, review output files and keep delivery under your control.</p><div class="panel placeholder-panel"><span class="mini-label">LOCAL RENDER STATUS</span><strong>No render jobs have been submitted.</strong><p>Your local FFmpeg worker will appear here when the browser-to-worker connection is configured. Rendering stays on your computer; no serverless video rendering.</p><button class="secondary-button" type="button" data-open-studio>Open video studio ↗</button></div>`;
@@ -196,6 +207,14 @@
     }
   }
 
+
+  $("#project-search")?.addEventListener("input",event=>renderAllProjects(event.target.value));
+  $("#all-projects-grid")?.addEventListener("click",event=>{
+    const open=event.target.closest("[data-project-open]");
+    if(open){selectedProject=readProjects().find(project=>project.id===open.dataset.projectOpen)||null;document.querySelectorAll(".nav-item").forEach(item=>item.classList.toggle("active",item.dataset.view==="editor"));switchView("editor","Studio");return;}
+    const duplicate=event.target.closest("[data-project-duplicate]");
+    if(duplicate){const original=readProjects().find(project=>project.id===duplicate.dataset.projectDuplicate);if(!original)return;const copy={...original,id:`rf_${Date.now().toString(36)}`,topic:`${original.topic} (copy)`,createdAt:new Date().toISOString()};const projects=readProjects();projects.unshift(copy);saveProjects(projects);showToast("Project duplicated.");}
+  });
   document.querySelectorAll("[data-view]").forEach((button) => button.addEventListener("click", () => {
     const view = button.dataset.view;
     document.querySelectorAll(".nav-item").forEach((item) => item.classList.toggle("active", item === button));
