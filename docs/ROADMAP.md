@@ -45,3 +45,19 @@
 ## Release gate
 
 Every release must preserve: no paid API requirement, no automatic publishing, no unlicensed source scraping, and a visible manual review step.
+
+
+## Universal Studio expansion
+
+- [x] Reframe ReelForge for all video categories, not gaming alone.
+- [x] Add a Resolve-inspired workstation presentation and engine setup surface.
+- [x] Add command search, drag/drop import affordance, favourite asset interaction, magnetic toolbar response, and hold-to-confirm removal.
+- [ ] Persist the complete multi-track project with stable local media references.
+- [ ] Connect the browser editor to the local worker through a secure local bridge.
+- [ ] Render the actual timeline through FFmpeg with progress, cancel, retry and output verification.
+- [ ] Add Whisper transcription and editable caption segments.
+- [ ] Add Edge TTS voice generation and generated-audio timeline assets.
+- [ ] Add HyperFrames composition clips for motion graphics and animated titles.
+- [ ] Add reusable workflows for podcasts, tutorials, ads, documentaries, gaming, social clips and other creator formats.
+
+See [Universal Studio and engine integration plan](UNIVERSAL-STUDIO.md). Engine badges in the UI are setup indicators only until the local worker reports verified capabilities.
