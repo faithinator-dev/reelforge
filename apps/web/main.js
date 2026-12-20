@@ -155,6 +155,8 @@
     const names={none:"No AI provider configured",ollama:"Ollama selected · local worker connection required",openai:"OpenAI-compatible provider selected · worker connection required",gemini:"Gemini selected · worker connection required",custom:"Custom endpoint selected · worker connection required"};
     $("#ai-provider-status").textContent=names[event.target.value]||names.none;
   });
+  if($("#ai-provider-select"))$("#ai-provider-select").dispatchEvent(new Event("change"));
+
   $("#save-studio-settings")?.addEventListener("click",()=>{
     const value={aiProvider:$("#ai-provider-select").value,format:$("#default-format").value,quality:$("#default-quality").value};
     try{localStorage.setItem(settingsKey,JSON.stringify(value));showToast("Preferences saved on this device. Provider runtime still needs worker setup.");}
@@ -218,7 +220,7 @@
   });
   document.querySelectorAll("[data-view]").forEach((button) => button.addEventListener("click", () => {
     const view = button.dataset.view;
-    document.querySelectorAll(".nav-item").forEach((item) => item.classList.toggle("active", item === button));
+    document.querySelectorAll(".nav-item").forEach((item) => item.classList.toggle("active", item.dataset.view === view));
     switchView(view, button.textContent.trim().replace(/\s+[⌘0-9]+$/, ""));
     $("#sidebar").classList.remove("open");
   }));
