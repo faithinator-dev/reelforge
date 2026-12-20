@@ -2,9 +2,9 @@
 
 **A local-first, general-purpose video editing and production studio.**
 
-ReelForge helps a creator turn a topic into a structured video brief, discover or organize footage they own or are licensed to use, assemble a draft locally, review it, and manually upload the final export.
+ReelForge is an AI-assisted, local-first video editing platform for short-form and long-form video, podcasts, tutorials, ads, documentaries, music, gaming and every other creator workflow. It combines a professional timeline editor with an AI co-editor, while keeping media processing local and final creative approval with the user.
 
-> Status: `0.1.0` foundation. The premium creator dashboard and project-brief flow are implemented. Optional Pexels video search, Unsplash photo discovery, and the first local FFmpeg renderer are scaffolded. The workstation UI is being expanded; the full browser-to-worker handoff, Whisper transcription, Edge TTS generation, and HyperFrames composition pipeline are not implemented yet.
+> Status: `0.1.0` foundation. The product shell now includes purposeful Home, AI co-editor, Studio, Projects, Media Library, Exports, Templates and Settings workspaces. The AI prompt currently saves a project brief; it does not yet call a model. Optional stock search and the first local FFmpeg renderer exist, while the secure worker bridge, AI provider adapters, Whisper, Edge TTS and HyperFrames integration remain planned.
 
 ## Product principles
 
@@ -17,13 +17,15 @@ ReelForge helps a creator turn a topic into a structured video brief, discover o
 
 ## What works in this foundation
 
-- Premium dark, gaming-inspired creator dashboard with responsive layout.
+- Premium dark, content-category-neutral creator workspace with responsive layout.
 - Create and save production briefs in browser local storage.
 - Copy a production brief as JSON.
 - Media-library screen with optional Pexels video search and Unsplash photo discovery (requires provider keys).
 - Node.js API with health and Pexels video-search endpoints.
 - Local FFmpeg worker for straight-cut assembly, optional narration/music, and timed ASS captions.
 - Resolve-inspired universal editing workstation with media bin, program monitor, multi-track timeline, inspector, command search, and engine setup surface.
+- AI co-editor workspace with task-specific prompt starters, provider selection preferences, and a transparent provider-not-connected state.
+- Content-type metadata for general video, YouTube, short-form social, podcasts, tutorials, ads, documentaries, music, gaming and events.
 - Architecture, deployment, zero-cost, rights, and implementation documentation.
 
 ## Requirements
@@ -116,9 +118,11 @@ reelforge/
 - No automatic upload or publishing.
 - No scraping from social platforms.
 - No downloading arbitrary creator uploads.
-- No paid AI model or cloud-render dependency.
+- No paid AI model or cloud-render dependency. Local AI is the preferred direction; remote providers are optional.
 - No cloud media storage or user authentication in V1.
-- The local renderer currently uses straight cuts; polished transitions and automatic speech recognition are planned later.
+- The local renderer currently uses straight cuts; the full multi-track export pipeline is not connected to the browser editor yet.
+- The AI co-editor is a UI and brief-preparation surface today; provider-backed AI edit plans are not yet implemented.
+- Whisper, Edge TTS and HyperFrames are planned worker integrations, not currently verified engine capabilities.
 
 ## License
 
