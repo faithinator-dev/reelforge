@@ -1,74 +1,49 @@
-# Architecture
+# ReelForge architecture
 
-## Deployment boundaries
+## Components
+- `apps/web`: static vanilla JavaScript interface for Home, AI co-editor, Studio, Projects, Media Library, Exports, Templates and Settings.
+- `apps/api`: lightweight hosted metadata endpoints such as health and optional stock search. It must not accept raw video uploads or run FFmpeg.
+- `apps/worker`: local Node.js process on the creator's computer. It owns media files, FFmpeg rendering, Whisper, Edge TTS, HyperFrames rendering handoff and local AI provider adapters.
 
-ReelForge is a small monorepo with three independently responsible pieces:
+The web/API separation is a deployment boundary, not a reason to create unnecessary microservices. The local worker is the trusted boundary for local media and CPU-intensive work.
 
-- `apps/web`: static browser UI. It can be deployed as its own Vercel project.
-- `apps/api`: lightweight Node.js endpoints. It can be deployed as a second Vercel project.
-- `apps/worker`: local process on the creator's computer. It runs FFmpeg and handles large media files.
-
-The web/API separation is a deployment boundary, not a reason to introduce microservices. Both apps live in one repository and have separate Vercel Root Directory settings.
-
-## Why rendering is local
-
-Video rendering is CPU-heavy, media files are large, and serverless filesystems are not durable storage. Vercel Functions are request/response compute with duration and bundle limits; a long-running media pipeline should not be designed as a normal function request. The local worker avoids serverless timeouts, large request bodies, and cloud storage bills.
-
-The API is limited to short metadata operations such as health checks and clip search. It must not accept raw video uploads or run FFmpeg.
-
-## V1 data flow
-
+## Data flow
 ```text
-Browser dashboard
-   │
-   ├── localStorage: briefs and saved candidate references
-   │
-   └── HTTPS ──> Vercel API
-                   ├── health
-                   └── optional Pexels search proxy
-
-Creator's computer
-   ├── local project folder / source media
-   ├── JSON render job
-   └── FFmpeg worker ──> draft MP4 + captions + report
-                              │
-                              └── human review / manual platform upload
+Browser UI
+  ├── Project documents / edit decisions
+  ├── AI co-editor prompt
+  │      └── Local worker AI adapter
+  │             ├── local model (preferred)
+  │             └── optional remote provider (explicit opt-in)
+  │                    └── validated edit proposal JSON
+  ├── Optional hosted API ──> stock metadata/search only
+  └── Local worker bridge
+         ├── media probe / stable local asset IDs
+         ├── Whisper transcription ──> caption clips
+         ├── Edge TTS ──> narration audio assets
+         ├── HyperFrames ──> motion composition assets
+         └── FFmpeg / ffprobe ──> render queue ──> MP4 + captions + report
 ```
 
-## Data ownership
+## AI safety and project integrity
+AI models produce schema-validated proposals, not executable commands. The worker validates every operation against the active project revision, known media IDs, permitted file roots and allowed operation types. The browser previews the proposed changes; users can accept/reject individual operations. Applying changes creates a new undoable revision. Original media files are immutable.
 
-V1 keeps project briefs in browser local storage and source media in creator-managed local folders. The application does not upload video assets to a database or object store. This is cheap and private but means browser local storage does not sync between devices and can be cleared by the browser.
+Never expose provider API keys in frontend code, browser localStorage, URL query strings or logs. Store provider secrets in local worker environment or secure OS-backed configuration. Remote inference is opt-in and should disclose the exact text/media being sent. Local model support is preferred but optional due to device resource constraints.
 
-## API contract
+## Why rendering is local
+Video rendering is CPU-heavy and media files are large. Vercel Functions are not a durable long-running rendering environment. The local worker avoids serverless timeouts, large request bodies and cloud storage costs. Do not run FFmpeg, Whisper or heavy media processing in a Vercel Function.
 
-### `GET /api/health`
+## Worker bridge security
+The browser-to-worker bridge must bind to loopback by default, require a one-time pairing token, validate the requesting origin, reject arbitrary filesystem paths, enforce project-root boundaries, limit concurrent jobs and expose only allow-listed operations. Do not expose the worker directly to the public internet.
 
-Returns API version, optional provider capability, and manual-publishing status.
+## Data ownership and persistence
+Use a versioned project document with stable project and media IDs, timeline tracks, clips, transforms, effects, captions, audio settings, render profile and edit history. Persist source references as local paths managed by the worker, not browser object URLs. Browser localStorage may cache UI preferences and lightweight metadata but must not be the authoritative media/project store. Add cross-device sync only after the local editing pipeline is stable.
 
-### `GET /api/clips/search?q={query}&orientation={portrait|landscape|square}&per_page={1..12}&page={1..100}`
-
-Searches Pexels only when `PEXELS_API_KEY` is configured. It returns provider IDs, source links, creator names/links, thumbnail, duration, dimensions, and a preferred video file URL. The browser must preserve source and creator details in its saved manifest.
-
-The API must not return the provider key. CORS is an origin policy, not authentication. Before this endpoint is exposed to unknown users, add durable request throttling and abuse monitoring or keep the API personal-use only.
+## Hosted API contract
+Hosted API is limited to short metadata operations such as health checks and optional stock search. It must not receive raw media or AI provider secrets. Provider keys for remote AI stay in the worker's secure configuration, not the public static frontend.
 
 ## Render-job contract
+The worker converts a validated project timeline into a render plan. It probes inputs, validates paths, compiles FFmpeg filtergraphs, mixes audio, renders captions and motion assets, emits progress, supports cancellation and verifies output with ffprobe. HyperFrames compositions are rendered as explicit timeline assets and then composed/muxed with the final project render.
 
-A render job is a JSON file stored beside the local media files. The worker accepts relative media paths and rejects paths outside the job directory. It currently supports:
-
-- One to twenty input clips.
-- In/out trims.
-- Configurable output dimensions and frame rate.
-- Optional narration track.
-- Optional background music with a conservative volume cap.
-- Timed ASS captions.
-- H.264/AAC MP4 output.
-
-The current renderer makes straight cuts. Transitions, automatic shot scoring, voice detection, and a rendered contact sheet are future work.
-
-## Future persistence option
-
-If cross-device projects become necessary, add a database only after the core local pipeline works. A free-tier database may be evaluated, but the core app must remain usable without it. Do not make a database or hosted video bucket a V1 requirement.
-
-## Future worker/API coordination
-
-If a cloud queue is later required, use an explicit worker-polling contract and durable job store. Do not attempt to keep a Vercel function alive while FFmpeg renders. The local worker must remain the default zero-cost path.
+## Future collaboration
+If cloud collaboration or remote queues become necessary, add explicit authentication and a durable job store. Do not keep a serverless function alive while media renders. Local-first editing remains the baseline.
