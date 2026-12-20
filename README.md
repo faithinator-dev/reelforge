@@ -1,10 +1,10 @@
 # ReelForge
 
-**A local-first, zero-paid-API short-form video production studio.**
+**A local-first, general-purpose video editing and production studio.**
 
 ReelForge helps a creator turn a topic into a structured video brief, discover or organize footage they own or are licensed to use, assemble a draft locally, review it, and manually upload the final export.
 
-> Status: `0.1.0` foundation. The premium creator dashboard and project-brief flow are implemented. Optional Pexels video search, Unsplash photo discovery, and the first local FFmpeg renderer are scaffolded. A full visual timeline, automatic transcription, AI planning, and one-click browser-to-worker handoff are not implemented yet.
+> Status: `0.1.0` foundation. The premium creator dashboard and project-brief flow are implemented. Optional Pexels video search, Unsplash photo discovery, and the first local FFmpeg renderer are scaffolded. The workstation UI is being expanded; the full browser-to-worker handoff, Whisper transcription, Edge TTS generation, and HyperFrames composition pipeline are not implemented yet.
 
 ## Product principles
 
@@ -23,6 +23,7 @@ ReelForge helps a creator turn a topic into a structured video brief, discover o
 - Media-library screen with optional Pexels video search and Unsplash photo discovery (requires provider keys).
 - Node.js API with health and Pexels video-search endpoints.
 - Local FFmpeg worker for straight-cut assembly, optional narration/music, and timed ASS captions.
+- Resolve-inspired universal editing workstation with media bin, program monitor, multi-track timeline, inspector, command search, and engine setup surface.
 - Architecture, deployment, zero-cost, rights, and implementation documentation.
 
 ## Requirements
@@ -86,6 +87,7 @@ See [Free stack and service limits](docs/FREE-STACK.md).
 
 - [Product specification](docs/PRODUCT.md)
 - [Architecture](docs/ARCHITECTURE.md)
+- [Universal studio and engine integration plan](docs/UNIVERSAL-STUDIO.md)
 - [Development guide](docs/DEVELOPMENT.md)
 - [Free stack and service limits](docs/FREE-STACK.md)
 - [Vercel deployment](docs/VERCEL-DEPLOYMENT.md)
