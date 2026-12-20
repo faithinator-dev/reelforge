@@ -1,22 +1,37 @@
-# ReelForge local render worker
+# ReelForge local worker
 
-The worker performs video rendering on the creator's own computer. It is intentionally separate from Vercel so large video files and CPU-intensive FFmpeg jobs do not run inside request/response serverless functions.
+The local worker runs video tools on the creator's computer. It stays separate from Vercel so large media files and CPU-heavy rendering do not run inside serverless functions.
 
 ## Requirements
 
 - Node.js 20 or newer
-- FFmpeg with `ffmpeg` and `ffprobe` on PATH
+- FFmpeg and FFprobe on PATH for video rendering
 - Source footage you own or are licensed to use
 
-## Commands
+## Check your computer
 
 From the repository root:
 
 ```bash
 npm run render:check
+```
+
+The check reports which tools are ready:
+
+- FFmpeg and FFprobe are required for rendering.
+- Python, Ollama and faster-whisper are optional AI tools.
+- Missing optional tools do not stop the app from opening.
+
+## Render a video
+
+```bash
 node apps/worker/src/cli.js render examples/sample-job.json
 ```
 
-The sample job expects you to place your own clips in `examples/assets/` and update the JSON paths. The renderer supports clip trimming, vertical/square/landscape output dimensions, optional narration, optional low-volume music, and timed ASS captions. It does not publish videos.
+Place your own clips in `examples/assets/` and update the JSON paths first.
 
-The first renderer is deliberately a straight-cut editor. Transitions, automated speech recognition, shot ranking, and a visual timeline editor are later milestones.
+## Keep it simple
+
+The worker uses small JavaScript files and Node.js built-ins. Each file should have one clear job. New engines should be added only when a working feature needs them.
+
+The current renderer supports straight cuts, clip trimming, vertical/square/landscape output, optional narration, optional low-volume music, and timed ASS captions. It does not yet connect to the browser timeline or publish videos.
