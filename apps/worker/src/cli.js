@@ -58,13 +58,41 @@ async function main() {
 
   if (!command || command === "help" || command === "--help") {
     console.log(
-      "ReelForge local tools\n\nCommands:\n  node apps/worker/src/cli.js check\n  node apps/worker/src/cli.js render <job.json>"
+      "ReelForge local tools\n\nCommands:\n  node apps/worker/src/cli.js check\n  node apps/worker/src/cli.js transcribe <video-or-audio> [transcript.json]\n  node apps/worker/src/cli.js render <job.json>"
     );
     return;
   }
 
   if (command === "check") {
     checkEngines();
+    return;
+  }
+
+  if (command === "transcribe") {
+    const inputFile = process.argv[3];
+
+    if (!inputFile) {
+      throw new Error("Provide a video or audio file to transcribe.");
+    }
+
+    const absoluteInput = path.resolve(inputFile);
+    const outputFile = path.resolve(
+      process.argv[4] || path.join(path.dirname(absoluteInput), "transcript.json")
+    );
+    const script = path.resolve(__dirname, "../python/transcribe.py");
+    const result = spawnSync("python", [script, absoluteInput, outputFile], {
+      stdio: "inherit",
+      windowsHide: true
+    });
+
+    if (result.error) {
+      throw new Error(`Unable to start Python: ${result.error.message}`);
+    }
+
+    if (result.status !== 0) {
+      throw new Error("Transcription did not complete. Check the Python message above.");
+    }
+
     return;
   }
 
