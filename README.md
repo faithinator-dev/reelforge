@@ -23,6 +23,7 @@ ReelForge is an AI-assisted, local-first video editing platform for short-form a
 - Media-library screen with optional Pexels video search and Unsplash photo discovery (requires provider keys).
 - Node.js API with health and Pexels video-search endpoints.
 - Local FFmpeg worker for straight-cut assembly, optional narration/music, and timed ASS captions.
+- Optional local Whisper transcription using faster-whisper on CPU (tiny model, INT8), with timestamped JSON output.
 - Resolve-inspired universal editing workstation with media bin, program monitor, multi-track timeline, inspector, command search, and engine setup surface.
 - AI co-editor workspace with task-specific prompt starters, provider selection preferences, and a transparent provider-not-connected state.
 - Content-type metadata for general video, YouTube, short-form social, podcasts, tutorials, ads, documentaries, music, gaming and events.
@@ -122,7 +123,7 @@ reelforge/
 - No cloud media storage or user authentication in V1.
 - The local renderer currently uses straight cuts; the full multi-track export pipeline is not connected to the browser editor yet.
 - The AI co-editor is a UI and brief-preparation surface today; provider-backed AI edit plans are not yet implemented.
-- Whisper, Edge TTS and HyperFrames are planned worker integrations, not currently verified engine capabilities.
+- Whisper transcription has a basic local CLI implementation, but it has not yet been run against your computer or media. Edge TTS and HyperFrames remain planned integrations.
 
 ## License
 
